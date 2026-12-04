@@ -48,3 +48,9 @@ Or serve the folder with any static server, for example `python3 -m http.server`
 Each pattern in `PATTERNS` holds its Python code and a `trace()` function. `trace()` runs the same algorithm in JavaScript and records a step at every line: which line is active, a note, the variables, and what to draw. The renderer only plays those steps back.
 
 To add a pattern, copy an existing entry, write its code and `trace()`, and add the problem to `PROBLEMS`.
+
+## License
+
+The code and explanations are released under the [MIT License](LICENSE).
+
+Problem titles and links that point to LeetCode (leetcode.com) are there only to name the original problem. The problem statements here are short paraphrases with our own examples. LeetCode content is not covered by this license, and this project is not affiliated with LeetCode.
