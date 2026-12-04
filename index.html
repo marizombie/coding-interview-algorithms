@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithms Step by Step</title>
+<meta name="description" content="Interactive step-by-step walkthroughs of 16 common coding interview patterns in Python: code, state and visualization side by side.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: left nav of patterns; main = explanation rail + stepper (code beside visualization). */
+:root{
+  --bg:#eef1f6; --panel:#ffffff; --ink:#17202c; --muted:#5b6578; --line:#dbe1ea;
+  --accent:#2c56c9; --accent-soft:rgba(44,86,201,.12);
+  --hl:#ffe7a3; --hl-ink:#5a4300;
+  --ok:#17875b; --ok-soft:rgba(23,135,91,.16);
+  --bad:#c93a3a; --bad-soft:rgba(201,58,58,.14);
+  --wall:#3a4252; --water:#d7e6f7; --land:#efe2c4;
+  --font-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e131d; --panel:#161d2a; --ink:#e5e9f1; --muted:#97a1b4; --line:#273246;
+    --accent:#88a6ff; --accent-soft:rgba(136,166,255,.16);
+    --hl:#4b3c10; --hl-ink:#ffe39a;
+    --ok:#46d29a; --ok-soft:rgba(70,210,154,.16);
+    --bad:#ff7d7d; --bad-soft:rgba(255,125,125,.15);
+    --wall:#5a6478; --water:#1c3350; --land:#4a4130;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e131d; --panel:#161d2a; --ink:#e5e9f1; --muted:#97a1b4; --line:#273246;
+  --accent:#88a6ff; --accent-soft:rgba(136,166,255,.16);
+  --hl:#4b3c10; --hl-ink:#ffe39a;
+  --ok:#46d29a; --ok-soft:rgba(70,210,154,.16);
+  --bad:#ff7d7d; --bad-soft:rgba(255,125,125,.15);
+  --wall:#5a6478; --water:#1c3350; --land:#4a4130;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100%;background:linear-gradient(to right,var(--panel) 250px,transparent 250px)}
+nav.side{background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{font-weight:700;font-size:17px;padding:0 8px 4px}
+.brand-sub{color:var(--muted);font-size:13px;padding:0 8px 14px}
+.navgroup{margin:10px 0 2px;padding:0 8px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.navlink{display:block;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:6px 8px;cursor:pointer;font-size:14px}
+.navlink:hover{background:var(--accent-soft)}
+.navlink.on{background:var(--accent);color:#fff}
+:root[data-theme="dark"] .navlink.on{color:#0e131d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .navlink.on{color:#0e131d}}
+.mobile-nav{display:none}
+main{padding:22px 26px 40px;min-width:0}
+.head h1{margin:0;font-size:26px;line-height:1.2;text-wrap:balance}
+.head .sub{color:var(--muted);margin:4px 0 0}
+.what{margin:14px 0 18px;max-width:75ch;font-size:16px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px}
+.work{display:grid;grid-template-columns:310px minmax(0,1fr);gap:18px;align-items:start}
+.info{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card h3{margin:0 0 6px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.card ul,.card ol{margin:0;padding-left:20px}
+.card li{margin:3px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--font-mono);font-size:12.5px;background:var(--accent-soft);color:var(--ink);border-radius:6px;padding:2px 7px}
+.card.warn{border-left:4px solid var(--bad)}
+.stage{display:flex;flex-direction:column;gap:12px;min-width:0}
+.examples{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.examples .lbl{color:var(--muted);font-size:13px}
+.exbtn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;cursor:pointer;font-family:var(--font-mono);font-size:12.5px}
+.exbtn.on{border-color:var(--accent);background:var(--accent-soft)}
+.note{background:var(--hl);color:var(--hl-ink);border-radius:10px;padding:12px 16px;font-size:16px;min-height:52px}
+.note b{font-weight:600}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cbtn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:500}
+.cbtn:hover{border-color:var(--accent)}
+.cbtn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .cbtn.primary{color:#0e131d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cbtn.primary{color:#0e131d}}
+.cbtn:disabled{opacity:.4;cursor:default}
+.slider{flex:1;min-width:140px;accent-color:var(--accent)}
+.counter{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;min-width:90px;text-align:right}
+.speed{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 8px}
+.panes{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+.code{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--font-mono);font-size:13px;line-height:1.65;overflow:auto;max-height:560px}
+.ln{display:flex;white-space:pre;padding:0 12px 0 0;border-left:3px solid transparent}
+.ln .no{display:inline-block;width:34px;text-align:right;padding-right:12px;color:var(--muted);opacity:.6;user-select:none;flex:none}
+.ln.on{background:var(--hl);color:var(--hl-ink);border-left-color:#e0a400}
+.ln.on .no{opacity:1;color:var(--hl-ink)}
+.ln .k{color:var(--accent);font-weight:600}
+.ln.on .k{color:inherit}
+.ln .s{color:var(--ok)}
+.ln .c{color:var(--muted);font-style:italic}
+.ln.on .c{color:inherit;opacity:.85}
+.ln .n{color:var(--bad)}
+.ln.on .s,.ln.on .n{color:inherit}
+.viz{display:flex;flex-direction:column;gap:12px;min-width:0}
+.vblock{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto}
+.vlabel{font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:6px}
+.arr{display:flex;gap:4px;padding-bottom:2px}
+.cell{display:flex;flex-direction:column;align-items:center;min-width:40px}
+.cell .idx{font-size:11px;color:var(--muted);font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.cell .box{width:100%;min-width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:7px;font-family:var(--font-mono);font-weight:600;font-size:15px;background:var(--bg);padding:0 6px;white-space:nowrap}
+.cell .ptr{font-size:11px;font-family:var(--font-mono);color:var(--accent);font-weight:600;min-height:16px;text-align:center;line-height:1.2}
+.box.cur{background:var(--hl);border-color:#e0a400;color:var(--hl-ink)}
+.box.ok{background:var(--ok-soft);border-color:var(--ok)}
+.box.bad{background:var(--bad-soft);border-color:var(--bad)}
+.box.win{background:var(--accent-soft);border-color:var(--accent)}
+.box.src{border-color:var(--accent);border-style:dashed;background:var(--accent-soft)}
+.box.dim{opacity:.3}
+.box.d0{background:rgba(44,86,201,.18);border-color:#2c56c9}
+.box.d1{background:rgba(23,135,91,.18);border-color:#17875b}
+.box.d2{background:rgba(200,120,20,.2);border-color:#c87814}
+.box.d3{background:rgba(160,60,170,.2);border-color:#a03caa}
+.box.d4{background:rgba(201,58,58,.18);border-color:#c93a3a}
+.dict{display:flex;flex-wrap:wrap;gap:6px}
+.pair{font-family:var(--font-mono);font-size:13.5px;border:1.5px solid var(--line);border-radius:7px;padding:4px 9px;background:var(--bg)}
+.pair .arrow{color:var(--muted);padding:0 4px}
+.pair.ok{border-color:var(--ok);background:var(--ok-soft)}
+.pair.new{border-color:var(--accent);background:var(--accent-soft)}
+.pair.look{border-color:#e0a400;background:var(--hl);color:var(--hl-ink)}
+.pair.ghost{border-style:dashed;color:var(--muted)}
+.empty{color:var(--muted);font-size:13px;font-style:italic}
+.seq{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.seq .end{font-size:11px;color:var(--muted);font-family:var(--font-mono)}
+.seq .item{font-family:var(--font-mono);font-size:13.5px;border:1.5px solid var(--line);border-radius:7px;padding:5px 9px;background:var(--bg);font-weight:600}
+.seq .item.cur{background:var(--hl);border-color:#e0a400;color:var(--hl-ink)}
+.seq .item.ok{background:var(--ok-soft);border-color:var(--ok)}
+.seq .item.new{background:var(--accent-soft);border-color:var(--accent)}
+.seq .item.bad{background:var(--bad-soft);border-color:var(--bad)}
+.grid{display:inline-grid;gap:3px}
+.gcell{width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-family:var(--font-mono);font-weight:600;font-size:13.5px;border:1.5px solid var(--line);background:var(--bg)}
+.gcell.wall{background:var(--wall);border-color:var(--wall);color:#fff}
+.gcell.water{background:var(--water);border-color:transparent;color:var(--muted)}
+.gcell.land{background:var(--land);border-color:transparent}
+.gcell.seen{background:var(--accent-soft);border-color:var(--accent)}
+.gcell.queued{border-color:var(--accent);border-style:dashed}
+.gcell.cur{background:var(--hl);border-color:#e0a400;color:var(--hl-ink);border-style:solid}
+.gcell.src{border-color:var(--accent);border-style:dashed;background:var(--accent-soft)}
+.gcell.path{background:var(--ok-soft);border-color:var(--ok)}
+.gcell.add{border-color:var(--ok);border-width:2.5px}
+.gcell.isl0{background:rgba(44,86,201,.3);border-color:#2c56c9}
+.gcell.isl1{background:rgba(23,135,91,.3);border-color:#17875b}
+.gcell.isl2{background:rgba(200,120,20,.32);border-color:#c87814}
+.gcell.isl3{background:rgba(160,60,170,.3);border-color:#a03caa}
+.gcell.isl4{background:rgba(201,58,58,.3);border-color:#c93a3a}
+.gcell.empty{opacity:.35}
+.rows{display:flex;flex-direction:column;gap:4px}
+.row{font-family:var(--font-mono);font-size:13px;border:1.5px solid var(--line);border-radius:7px;padding:4px 9px;background:var(--bg)}
+.row.cur{background:var(--hl);border-color:#e0a400;color:var(--hl-ink)}
+.row.ok{background:var(--ok-soft);border-color:var(--ok)}
+.row.dim{opacity:.45}
+.result{font-family:var(--font-mono);font-weight:600;font-size:16px;border-radius:10px;padding:10px 14px;border:1.5px solid var(--ok);background:var(--ok-soft)}
+.result.bad{border-color:var(--bad);background:var(--bad-soft)}
+.tl{position:relative;display:flex;flex-direction:column;gap:5px;min-width:420px}
+.tlrow{position:relative;height:24px}
+.tlbar{position:absolute;top:0;height:24px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);font-family:var(--font-mono);font-size:11.5px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.tlbar.ok{background:var(--ok-soft);border-color:var(--ok)}
+.tlbar.bad{background:var(--bad-soft);border-color:var(--bad);opacity:.7}
+.tlbar.cur{background:var(--hl);border-color:#e0a400;color:var(--hl-ink)}
+.tlbar.dim{opacity:.5}
+.tlmark{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--accent)}
+.tlaxis{position:relative;height:16px;font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+.tlaxis span{position:absolute;transform:translateX(-50%)}
+.tree{display:flex;flex-direction:column;align-items:center;gap:8px}
+.tlevel{display:flex;gap:8px;justify-content:center}
+.tnode{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line);background:var(--bg);font-family:var(--font-mono);font-weight:600}
+.tnode.top{border-color:var(--accent);background:var(--accent-soft)}
+.tnode.cur{background:var(--hl);border-color:#e0a400;color:var(--hl-ink)}
+.tnode.bad{background:var(--bad-soft);border-color:var(--bad)}
+.vars{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.vars table{border-collapse:collapse;width:100%;font-family:var(--font-mono);font-size:13px}
+.vars td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.vars td:first-child{color:var(--muted);width:1%;white-space:nowrap}
+.vars tr.chg td:last-child{background:var(--hl);color:var(--hl-ink);border-radius:4px}
+.vars tr:last-child td{border-bottom:0}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1.5px solid var(--line)}
+.problem{margin:14px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;max-width:1100px}
+.problem .ptop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.problem h2{margin:0;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.problem .src{font-size:13px;color:var(--muted)}
+.problem .src a{color:var(--accent)}
+.problem .stmt{margin:0;max-width:95ch;font-size:16px}
+.problem .ex,.problem .cons{font-family:var(--font-mono);font-size:13px;background:var(--bg);border-radius:7px;padding:6px 10px;overflow-x:auto;white-space:pre}
+.problem .tag{font-family:var(--font-body);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-right:8px}
+.problem .pnote{font-size:14px;color:var(--muted);margin:0}
+/* static pages */
+.static{max-width:1000px;display:flex;flex-direction:column;gap:16px}
+.static p{margin:0;max-width:75ch}
+pre.block{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:var(--font-mono);font-size:13.5px;margin:0;overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table.t th,table.t td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+table.t td.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+table.t tr:last-child td{border-bottom:0}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:600}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.mid{background:var(--hl);color:var(--hl-ink)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.nrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.nval{font-family:var(--font-mono);font-size:20px;font-weight:600;min-width:120px}
+.linkbtn{background:none;border:0;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;font-weight:500}
+.tw{overflow-x:auto}
+.kbd{font-family:var(--font-mono);font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 5px;background:var(--panel)}
+.hint-line{color:var(--muted);font-size:13px}
+@media (max-width:1600px){
+  .work{grid-template-columns:1fr}
+  .info{order:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+}
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .code{max-height:none}
+}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr;background:none}
+  nav.side{display:none}
+  .mobile-nav{display:block;margin-bottom:12px}
+  .mobile-nav select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+  main{padding:16px 16px 40px}
+  .head h1{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+html{scrollbar-gutter:stable}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" id="side" aria-label="Patterns"></nav>
+  <main>
+    <div class="mobile-nav"><label for="mnav" class="hint-line" id="mnavlbl">Pattern</label><select id="mnav"></select></div>
+    <div id="page"></div>
+  </main>
+</div>
+<script>
+"use strict";
+// ---------- text ----------
+const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+const ordinal = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? "th" : ({1: "st", 2: "nd", 3: "rd"}[n % 10] || "th"));
+const UI = {
+    title: "Algorithms Step by Step", brand: "Algorithms Step by Step", brandSub: "Patterns for coding assessments",
+    navAria: "Patterns", pattern: "Pattern", langAria: "Language",
+    problem: "Problem", example: "Example", idea: "The idea.",
+    when: "When to use", hints: "Hints in the statement", how: "How it works", complexity: "Complexity", pitfall: "Common mistake",
+    exampleLbl: "Example:", first: "To start", prev: "◀ Back", next: "Next ▶", play: "▶ Auto", pause: "⏸ Pause",
+    speed: "Speed", slow: "slow", normal: "normal", fast: "fast", step: "Step",
+    vars: "variables (yellow = changed on this step)", counter: (i, n) => "Step " + i + " / " + n,
+    notInDict: "✗ not in the dict", emptyDict: "empty {}", empty: "empty", heapEmpty: "the heap is empty", asList: "as a list: "
+  };
+const ui = k => UI[k];
+const GROUPS = {
+  basics: "Basics",
+  brute: "Brute force (small n)",
+  arrays: "Arrays and strings",
+  ds: "Data structures",
+  bsearch: "Binary search",
+  graphs: "Grids and graphs",
+  dp: "Dynamic programming",
+  greedy: "Greedy"
+};
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const py = v => {
+  if (v === null || v === undefined) return "None";
+  if (typeof v === "boolean") return v ? "True" : "False";
+  if (typeof v === "number") return v === Infinity ? "inf" : v === -Infinity ? "-inf" : String(v);
+  if (typeof v === "string") return v;
+  if (Array.isArray(v)) return "[" + v.map(py).join(", ") + "]";
+  if (v.tuple) return "(" + v.tuple.map(py).join(", ") + (v.tuple.length === 1 ? "," : "") + ")";
+  return String(v);
+};
+const T = (...xs) => ({tuple: xs});
+const q = s => "'" + s + "'";
+function mk(lines){
+  const steps = [];
+  const at = (s, n = 0) => { let c = 0; for (let i = 0; i < lines.length; i++){ if (lines[i].includes(s)){ if (c === n) return i; c++; } } throw new Error("line not found: " + s); };
+  const span = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; };
+  const push = (line, note, vars, viz) => steps.push({lines: Array.isArray(line) ? line : [line], note, vars: vars || {}, viz: viz || []});
+  return {steps, at, span, push};
+}
+/* viz block constructors */
+const A = (label, items, o = {}) => ({type: "array", label, items, ...o});
+const D = (label, entries, o = {}) => ({type: "dict", label, entries, ...o});
+const S = (label, items, o = {}) => ({type: "seq", label, items, ...o});
+const G = (label, cells, cls, o = {}) => ({type: "grid", label, cells, cls, ...o});
+const RW = (label, items) => ({type: "rows", label, items});
+const RES = (text, bad) => ({type: "result", text, bad});
+const TL = (label, items, max, marker) => ({type: "timeline", label, items, max, marker});
+const TR = (label, items, o = {}) => ({type: "tree", label, items, ...o});
+const grid2 = (r, c, f) => Array.from({length: r}, (_, i) => Array.from({length: c}, (_, j) => f(i, j)));
+const DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
+
+/* ---------- patterns ---------- */
+const PATTERNS = [
+/* ===== 1. Subsets ===== */
+{
+  id: "subsets", group: "brute",
+  title: "All subsets",
+  sub: "Take-it-or-skip-it recursion",
+  what: "For each element we decide: <b>take</b> it or <b>skip</b> it. Like ordering at a café: you either get each menu item or you don't. Every possible order is a subset. 3 elements give 2 × 2 × 2 = 8 options.",
+  when: ["n ≤ 20 (2²⁰ ≈ 1 million options)", "you need to pick a group of elements with the best sum or cost", "no clever solution comes to mind, and n is small"],
+  hints: ["choose a subset", "any combination of", "select some of the items", "n ≤ 20 in Constraints"],
+  how: ["Walk through the elements one by one (index).", "Option 1: put the element into current and decide on the next one.", "Come back and remove the element (pop) to undo the choice.", "Option 2: skip the element and decide on the next one.", "Once every element is decided, save a copy of current."],
+  complexity: "O(2ⁿ): each new element doubles the number of options.",
+  pitfall: "result.append(current) without .copy() saves a reference to the same list. When current changes later, every saved answer changes with it.",
+  legend: [["ok", "taken"], ["dim", "skipped"], ["cur", "deciding now"]],
+  code: `def all_subsets(nums):
+    result = []                       # finished subsets go here
+    current = []                      # the subset we are building now
+
+    def decide(index):
+        if index == len(nums):        # decided on EVERY element
+            result.append(current.copy())
+            return
+        current.append(nums[index])   # option 1: TAKE
+        decide(index + 1)
+        current.pop()                 # undo the choice
+        decide(index + 1)             # option 2: SKIP
+
+    decide(0)
+    return result`,
+  examples: [{label: "nums = [1, 2, 3]", args: {nums: [1,2,3]}}],
+  trace({nums}, {at, push, steps}){
+    const n = nums.length, result = [], current = [], decided = Array(n).fill(null), calls = [];
+    const viz = (index) => [
+      A("nums", nums, {cls: Object.fromEntries(nums.map((_, i) => [i, decided[i] === "take" ? "ok" : decided[i] === "skip" ? "dim" : (i === index ? "cur" : "")])), ptr: index < n ? {[index]: ["index"]} : {}}),
+      S("current", current.map(String), {empty: "empty []"}),
+      S("call stack (rightmost = current)", calls.map(c => "decide(" + c + ")"), {last: "cur", empty: ui("empty")}),
+      RW("result", result.length ? result.map((r, i) => ({text: py(r), cls: i === result.length - 1 ? "ok" : ""})) : [{text: "nothing yet", cls: "dim"}])
+    ];
+    const vars = (index) => ({index: index === undefined ? "—" : String(index), current: py(current), result: py(result)});
+    push(at("def all_subsets"), "Building every subset of " + py(nums) + ".", vars(), viz(-1));
+    push(at("result = []"), "<b>result</b>: every finished subset goes here.", vars(), viz(-1));
+    push(at("current = []"), "<b>current</b>: the subset we are building right now.", vars(), viz(-1));
+    push(at("decide(0)"), "Start deciding from the very first element (index = 0).", vars(), viz(-1));
+    const decide = (index) => {
+      calls.push(index);
+      push(at("def decide"), ("Entered <b>decide(" + index + ")</b>: ") + (index < n ? "deciding what to do with nums[" + index + "] = " + nums[index] + "." : "every element is already decided."), vars(index), viz(index));
+      if (index === n){
+        push(at("if index == len"), "index = " + index + " = len(nums). Every element is decided, so the subset is ready.", vars(index), viz(index));
+        result.push(current.slice());
+        push(at("result.append"), "Save a COPY of current: " + py(current) + ". That's subset #" + result.length + ".", vars(index), viz(index));
+        push(at("return", 0), "Go back up one level: the next option is waiting there.", vars(index), viz(index));
+        calls.pop(); return;
+      }
+      push(at("if index == len"), "index = " + index + " < " + n + ": some elements are still undecided.", vars(index), viz(index));
+      current.push(nums[index]); decided[index] = "take";
+      push(at("current.append(nums"), "Option 1: <b>TAKE</b> " + nums[index] + ". current = " + py(current) + ".", vars(index), viz(index));
+      push(at("decide(index + 1)"), "Move on to the next element: decide(" + (index + 1) + ").", vars(index), viz(index));
+      decide(index + 1);
+      current.pop(); decided[index] = null;
+      push(at("current.pop()"), "Back in decide(" + index + "). Remove " + nums[index] + " to undo option 1. current = " + py(current) + ".", vars(index), viz(index));
+      decided[index] = "skip";
+      push(at("SKIP"), "Option 2: <b>SKIP</b> " + nums[index] + " and decide on the next one again.", vars(index), viz(index));
+      decide(index + 1);
+      decided[index] = null; calls.pop();
+    };
+    decide(0);
+    push(at("return result"), "Done: " + result.length + " subsets = 2³. Each element split the path in two: take it or skip it.", vars(), [A("nums", nums), RW("result", result.map(r => ({text: py(r), cls: "ok"}))), RES("return " + py(result))]);
+    return steps;
+  }
+},
+/* ===== 2. Permutations ===== */
+{
+  id: "permutations", group: "brute",
+  title: "All orders (permutations)",
+  sub: "Shortest route by brute force",
+  what: "Try every possible <b>order</b>. Like arranging books on a shelf in every possible way: 3 books have 6 orders, 10 books already have 3.6 million. For each order, compute the cost and keep the best one.",
+  when: ["n ≤ 10 (10! ≈ 3.6 million)", "order matters: a route, a task sequence, an arrangement"],
+  hints: ["in any order", "visit all … exactly once", "arrange", "n ≤ 8 or n ≤ 10"],
+  how: ["permutations(...) yields every order, one at a time.", "Put the start (city 0) at the front of the route.", "Add up the lengths of the route's legs.", "Keep the shortest."],
+  complexity: "O(n!) orders × O(n) to score each one.",
+  pitfall: "At n = 12 there are already 479 million orders, which won't pass. Check the Constraints before you brute-force.",
+  legend: [["cur", "current route"], ["ok", "best"]],
+  code: `from itertools import permutations
+
+def shortest_route(distance):
+    city_count = len(distance)
+    best_length = float('inf')            # "infinity": any route beats it
+    for order in permutations(range(1, city_count)):
+        route = (0,) + order              # we always start from city 0
+        route_length = sum(distance[route[step]][route[step + 1]]
+                           for step in range(city_count - 1))
+        best_length = min(best_length, route_length)
+    return best_length`,
+  examples: [{label: "4 cities", args: {dist: [[0,2,9,10],[2,0,6,4],[9,6,0,3],[10,4,3,0]]}}],
+  trace({dist}, {at, span, push, steps}){
+    const n = dist.length;
+    const perms = []; const gen = (rest, cur) => { if (!rest.length){ perms.push(cur); return; } rest.forEach((x, i) => gen(rest.filter((_, j) => j !== i), cur.concat([x]))); };
+    gen([...Array(n).keys()].slice(1), []);
+    let best = Infinity, bestIdx = -1; const lens = [];
+    const matrix = (route) => {
+      const used = new Set(); if (route) for (let s = 0; s < route.length - 1; s++) used.add(route[s] + "," + route[s+1]);
+      return G("distance[from][to]", dist.map(r => r.map(String)), grid2(n, n, (i, j) => used.has(i + "," + j) ? "cur" : ""), {rowLabels: [...Array(n).keys()].map(String), colLabels: [...Array(n).keys()].map(String)});
+    };
+    const list = (cur) => RW("all orders", perms.map((p, i) => ({text: py(T(0, ...p)) + (lens[i] !== undefined ? "  → " + lens[i] : ""), cls: i === cur ? "cur" : i === bestIdx ? "ok" : lens[i] === undefined ? "dim" : ""})));
+    const vars = (o) => Object.assign({city_count: String(n), best_length: py(best)}, o);
+    push(at("def shortest_route"), "Visit all " + n + " cities starting from 0, by the shortest route. Distances are in the table.", vars(), [matrix(), list(-1)]);
+    push(at("city_count ="), "Cities: " + n + ".", vars(), [matrix(), list(-1)]);
+    push(at("best_length = float"), "The best length starts at “infinity”, so the very first route will beat it.", vars(), [matrix(), list(-1)]);
+    perms.forEach((p, i) => {
+      push(at("for order in"), "Order #" + (i + 1) + " of " + perms.length + ": order = " + py(T(...p)) + ".", vars({order: py(T(...p))}), [matrix(), list(i)]);
+      const route = [0, ...p];
+      push(at("route = (0,)"), "Add the start: route = " + py(T(...route)) + ".", vars({order: py(T(...p)), route: py(T(...route))}), [S("route", route.map(String), {cls: "cur"}), matrix(route), list(i)]);
+      const parts = []; let L = 0; for (let s = 0; s < n - 1; s++){ parts.push(dist[route[s]][route[s+1]]); L += dist[route[s]][route[s+1]]; }
+      lens[i] = L;
+      push(span(at("route_length = sum"), at("for step in range")), "Add up the legs (highlighted in the table): " + parts.join(" + ") + " = <b>" + L + "</b>.", vars({route: py(T(...route)), route_length: String(L)}), [S("route", route.map(String), {cls: "cur"}), matrix(route), list(i)]);
+      const improved = L < best;
+      if (improved){ best = L; bestIdx = i; }
+      push(at("best_length = min"), improved ? "min(…) → new record: <b>" + L + "</b>." : "Length " + L + " doesn't beat the record " + best + ", so the record stays.", vars({route_length: String(L)}), [S("route", route.map(String), {cls: improved ? "ok" : "cur"}), matrix(route), list(i)]);
+    });
+    push(at("return best_length"), "Tried all " + perms.length + " = (n−1)! orders. Shortest route: " + py(T(0, ...perms[bestIdx])) + ", length " + best + ".", vars(), [matrix([0, ...perms[bestIdx]]), list(-1), RES("return " + best)]);
+    return steps;
+  }
+},
+/* ===== 3. Hashmap ===== */
+{
+  id: "hashmap", group: "arrays",
+  title: "Hash map (dict)",
+  sub: "Pair that sums to target, in one pass",
+  what: "A dict works like an address book: checking “is X in there?” is instant, no need to scan a list. So for each number we don't search the whole array for its pair. We <b>remember what we've already seen</b>.",
+  when: ["find a pair, a duplicate, a match", "count how many times each element appears", "a nested loop is too slow (n ≥ 10⁴)"],
+  hints: ["two numbers that add up to target", "find duplicates", "count occurrences", "frequency", "first unique"],
+  how: ["Walk the array once.", "For the current number, work out which number it needs as a pair.", "Look in the book: seen it? Then that's the answer.", "Not seen: write down the current number and move on."],
+  complexity: "O(n) time, O(n) memory.",
+  pitfall: "Write down the current number AFTER the check. Otherwise, with target = 6, a single 3 will “pair up with itself”.",
+  legend: [["cur", "current number"], ["ok", "pair found"]],
+  code: `def two_sum(nums, target):
+    index_of = {}                        # number → where we saw it
+    for index, value in enumerate(nums):
+        needed = target - value          # the number we need as a pair
+        if needed in index_of:           # have we seen it before?
+            return (index_of[needed], index)
+        index_of[value] = index          # remember the current one
+    return None`,
+  examples: [{label: "nums = [3, 8, 5, 2, 9], target = 7", args: {nums: [3,8,5,2,9], target: 7}}, {label: "nums = [4, 1, 6], target = 20", args: {nums: [4,1,6], target: 20}}],
+  trace({nums, target}, {at, push, steps}){
+    const seen = [];
+    const book = (o = {}) => D("index_of", seen.map(([v, i]) => [String(v), String(i)]), o);
+    const arr = (i, extra = {}) => A("nums", nums, {cls: Object.assign(i != null ? {[i]: "cur"} : {}, extra), ptr: i != null ? {[i]: ["index"]} : {}});
+    const bookStr = () => "{" + seen.map(([v, i]) => v + ": " + i).join(", ") + "}";
+    push(at("def two_sum"), "Looking for two numbers that add up to <b>" + target + "</b>.", {nums: py(nums), target: String(target)}, [arr(null), book()]);
+    push(at("index_of = {}"), "Start an empty address book: <b>number → position</b> where we saw it.", {index_of: "{}"}, [arr(null), book()]);
+    for (let i = 0; i < nums.length; i++){
+      const v = nums[i], need = target - v;
+      push(at("for index, value"), "Take the next number: nums[" + i + "] = <b>" + v + "</b>.", {index: String(i), value: String(v), index_of: bookStr()}, [arr(i), book()]);
+      push(at("needed = "), "To get " + target + ", " + v + " needs " + target + " − " + v + " = <b>" + need + "</b>.", {index: String(i), value: String(v), needed: String(need), index_of: bookStr()}, [arr(i), book()]);
+      const f = seen.find(([x]) => x === need);
+      if (f){
+        push(at("if needed in"), "Is " + need + " in the book? <b>Yes!</b> We saw it at position " + f[1] + ".", {index: String(i), value: String(v), needed: String(need), index_of: bookStr()}, [arr(i, {[f[1]]: "ok"}), book({hi: {[String(need)]: "ok"}})]);
+        push(at("return (index_of"), "Answer: positions (" + f[1] + ", " + i + "), because " + need + " + " + v + " = " + target + ". One pass was enough.", {index: String(i), needed: String(need)}, [A("nums", nums, {cls: {[f[1]]: "ok", [i]: "ok"}}), book({hi: {[String(need)]: "ok"}}), RES("return (" + f[1] + ", " + i + ")")]);
+        return steps;
+      }
+      push(at("if needed in"), "Is " + need + " in the book? No, we haven't seen that number yet.", {index: String(i), value: String(v), needed: String(need), index_of: bookStr()}, [arr(i), book({ghost: String(need)})]);
+      seen.push([v, i]);
+      push(at("index_of[value] = index"), "Write down <b>" + v + " → " + i + "</b>: a later number might need it.", {index: String(i), value: String(v), index_of: bookStr()}, [arr(i), book({hi: {[String(v)]: "new"}})]);
+    }
+    push(at("return None"), "The array ran out and no pair was found.", {index_of: bookStr()}, [arr(null), book(), RES("return None", true)]);
+    return steps;
+  }
+},
+/* ===== 4. Two pointers ===== */
+{
+  id: "two-pointers", group: "arrays",
+  title: "Two pointers",
+  sub: "Pair sum in a sorted array",
+  what: "Two fingers on a <b>sorted</b> array: one at the start, one at the end. If the sum is too small, move the left finger right, to a bigger number. If it's too big, move the right finger left, to a smaller one.",
+  when: ["the array is sorted or can be sorted", "looking for a pair with a given sum or difference", "merging two sorted arrays, removing duplicates"],
+  hints: ["sorted array", "pair with sum", "in-place", "container with most water", "two sum II"],
+  how: ["left = start, right = end.", "Compute the pair sum.", "Equal to target: that's the answer.", "Smaller: left += 1. Bigger: right -= 1.", "Repeat until the fingers meet."],
+  complexity: "O(n): each finger crosses the array at most once. If you sort it yourself, O(n log n).",
+  pitfall: "Only works on a sorted array. If you sort it yourself, you lose the original indices, so save them first.",
+  legend: [["cur", "pair under the fingers"], ["ok", "answer"], ["dim", "ruled out"]],
+  code: `def pair_with_sum(sorted_nums, target):
+    left = 0                            # left finger: the smallest
+    right = len(sorted_nums) - 1        # right finger: the largest
+    while left < right:                 # until the fingers meet
+        pair_sum = sorted_nums[left] + sorted_nums[right]
+        if pair_sum == target:
+            return (left, right)
+        if pair_sum < target:
+            left += 1                   # too small → take a bigger number
+        else:
+            right -= 1                  # too big → take a smaller number
+    return None`,
+  examples: [{label: "[1, 3, 4, 6, 8, 11], target = 10", args: {nums: [1,3,4,6,8,11], target: 10}}, {label: "[1, 2, 5, 9], target = 12", args: {nums: [1,2,5,9], target: 12}}],
+  trace({nums, target}, {at, push, steps}){
+    let left = 0, right = nums.length - 1;
+    const arr = (fin) => A("sorted_nums", nums, {cls: Object.fromEntries(nums.map((_, i) => [i, fin ? (i === left || i === right ? "ok" : "") : (i < left || i > right) ? "dim" : (i === left || i === right) ? "cur" : ""])), ptr: left === right ? {[left]: ["left", "right"]} : {[left]: ["left"], [right]: ["right"]}});
+    const vars = (o) => Object.assign({left: String(left), right: String(right)}, o);
+    push(at("def pair_with_sum"), "Looking for a pair that sums to <b>" + target + "</b>. The array is already sorted.", {target: String(target)}, [arr()]);
+    push(at("left = 0"), "Left finger on the smallest number: left = 0.", vars(), [arr()]);
+    push(at("right = len"), "Right finger on the largest: right = " + right + ".", vars(), [arr()]);
+    while (true){
+      if (!(left < right)){ push(at("while left < right"), "left = " + left + ", right = " + right + ": the fingers met. No pairs left.", vars(), [arr()]); break; }
+      push(at("while left < right"), "left < right (" + left + " < " + right + "): keep going.", vars(), [arr()]);
+      const s = nums[left] + nums[right];
+      push(at("pair_sum ="), "Pair sum: " + nums[left] + " + " + nums[right] + " = <b>" + s + "</b>.", vars({pair_sum: String(s)}), [arr()]);
+      if (s === target){
+        push(at("if pair_sum == target"), s + " == " + target + ". Found it!", vars({pair_sum: String(s)}), [arr(true)]);
+        push(at("return (left, right)"), "Answer: (" + left + ", " + right + ").", vars({pair_sum: String(s)}), [arr(true), RES("return (" + left + ", " + right + ")")]);
+        return steps;
+      }
+      push(at("if pair_sum == target"), s + " ≠ " + target + ".", vars({pair_sum: String(s)}), [arr()]);
+      if (s < target){
+        push(at("if pair_sum < target"), s + " < " + target + ": the sum is too small. We need a bigger number.", vars({pair_sum: String(s)}), [arr()]);
+        left++;
+        push(at("left += 1"), "Move the left finger right. The number " + nums[left - 1] + " is no longer useful: any pair with it is too small.", vars({pair_sum: String(s)}), [arr()]);
+      } else {
+        push(at("if pair_sum < target"), s + " > " + target + ": the sum is too big.", vars({pair_sum: String(s)}), [arr()]);
+        push(at("else:"), "So we go into the else branch.", vars({pair_sum: String(s)}), [arr()]);
+        right--;
+        push(at("right -= 1"), "Move the right finger left. The number " + nums[right + 1] + " is no longer useful: any pair with it is too big.", vars({pair_sum: String(s)}), [arr()]);
+      }
+    }
+    push(at("return None"), "No pair sums to " + target + ".", vars(), [arr(), RES("return None", true)]);
+    return steps;
+  }
+},
+/* ===== 5. Sliding window ===== */
+{
+  id: "sliding-window", group: "arrays",
+  title: "Sliding window",
+  sub: "Longest subarray with sum ≤ limit",
+  what: "A frame over the array. The right edge moves forward and widens the frame. When the inside turns “bad”, the left edge catches up until it's “good” again. That way we check every good subarray in a single pass.",
+  when: ["looking for the longest or shortest CONTIGUOUS subarray", "a condition on the sum, count or uniqueness inside the subarray"],
+  hints: ["contiguous subarray", "longest substring", "at most k", "without repeating characters", "minimum window"],
+  how: ["window_end moves right and adds a number to the frame.", "While the condition is broken, drop a number on the left: window_start += 1.", "The frame is good again: update the best answer."],
+  complexity: "O(n): each number enters the frame once and leaves at most once.",
+  pitfall: "Doesn't work with negative numbers: dropping a number on the left can make the sum GROW. Use prefix sums for those.",
+  legend: [["win", "inside the frame"], ["cur", "just entered"], ["bad", "dropping"]],
+  code: `def longest_subarray_sum_at_most(nums, limit):
+    window_start = 0                    # left edge of the frame
+    window_sum = 0                      # sum inside the frame
+    best_length = 0
+    for window_end, value in enumerate(nums):
+        window_sum += value             # widen the frame to the right
+        while window_sum > limit:       # is it "bad" inside?
+            window_sum -= nums[window_start]   # drop the leftmost number
+            window_start += 1
+        window_length = window_end - window_start + 1
+        best_length = max(best_length, window_length)
+    return best_length`,
+  examples: [{label: "nums = [1, 2, 1, 3, 1, 1], limit = 4", args: {nums: [1,2,1,3,1,1], limit: 4}}],
+  trace({nums, limit}, {at, push, steps}){
+    let ws = 0, sum = 0, best = 0, bestRange = null;
+    const arr = (we, extra = {}) => {
+      const cls = {}; for (let i = 0; i < nums.length; i++){ if (we != null && i >= ws && i <= we) cls[i] = "win"; }
+      Object.assign(cls, extra);
+      const ptr = {}; if (we != null){ ptr[ws] = ["start"]; ptr[we] = (ptr[we] || []).concat(["end"]); }
+      return A("nums", nums, {cls, ptr});
+    };
+    const bestLabel = "best window so far";
+    const bestBlock = () => bestRange ? S(bestLabel, nums.slice(bestRange[0], bestRange[1] + 1).map(String), {cls: "ok"}) : S(bestLabel, [], {empty: "none yet"});
+    const vars = (o) => Object.assign({window_start: String(ws), window_sum: String(sum), best_length: String(best)}, o);
+    push(at("def longest"), "Looking for the longest contiguous subarray with sum ≤ <b>" + limit + "</b>.", {limit: String(limit)}, [arr(null), bestBlock()]);
+    push(at("window_start = 0"), "The left edge of the frame is at the start.", vars(), [arr(null), bestBlock()]);
+    push(at("window_sum = 0"), "The frame is empty, so the sum is 0.", vars(), [arr(null), bestBlock()]);
+    push(at("best_length = 0"), "Best length so far: 0.", vars(), [arr(null), bestBlock()]);
+    for (let we = 0; we < nums.length; we++){
+      const v = nums[we];
+      push(at("for window_end"), "The right edge steps to position " + we + " (number " + v + ").", vars({window_end: String(we), value: String(v)}), [arr(we - 1 >= ws ? we - 1 : null), bestBlock()]);
+      sum += v;
+      push(at("window_sum += value"), "Number " + v + " entered the frame. Sum = <b>" + sum + "</b>.", vars({window_end: String(we)}), [arr(we, {[we]: "cur"}), bestBlock()]);
+      while (sum > limit){
+        push(at("while window_sum > limit"), sum + " > " + limit + ": it's “bad” inside, time to shrink.", vars({window_end: String(we)}), [arr(we), bestBlock()]);
+        const out = nums[ws];
+        sum -= out;
+        push(at("window_sum -= nums"), "Drop the leftmost number, " + out + ". Sum = " + sum + ".", vars({window_end: String(we)}), [arr(we, {[ws]: "bad"}), bestBlock()]);
+        ws++;
+        push(at("window_start += 1"), "The left edge moved to " + ws + ".", vars({window_end: String(we)}), [arr(we), bestBlock()]);
+      }
+      push(at("while window_sum > limit"), sum + " ≤ " + limit + ": the frame is “good”, no need to shrink.", vars({window_end: String(we)}), [arr(we), bestBlock()]);
+      const len = we - ws + 1;
+      push(at("window_length ="), "Frame length: " + we + " − " + ws + " + 1 = <b>" + len + "</b>.", vars({window_end: String(we), window_length: String(len)}), [arr(we), bestBlock()]);
+      const improved = len > best;
+      if (improved){ best = len; bestRange = [ws, we]; }
+      push(at("best_length = max"), improved ? "New record: " + len + "." : "The record " + best + " stands.", vars({window_end: String(we), window_length: String(len)}), [arr(we), bestBlock()]);
+    }
+    push(at("return best_length"), "Done. The longest good subarray has length " + best + ".", vars(), [A("nums", nums, {cls: Object.fromEntries(nums.map((_, i) => [i, bestRange && i >= bestRange[0] && i <= bestRange[1] ? "ok" : ""]))}), RES("return " + best)]);
+    return steps;
+  }
+},
+/* ===== 6. Prefix sums ===== */
+{
+  id: "prefix-sums", group: "arrays",
+  title: "Prefix sums",
+  sub: "How many subarrays sum to target",
+  what: "Keep a “running sum from the start”. The sum of any subarray = the running sum at its end − the running sum just before its start. So if the running sum is now <b>S</b> and at some earlier point it was <b>S − target</b>, the numbers between those two points add up to exactly target.",
+  when: ["count subarrays with sum K", "there are negative numbers, so a window won't work", "many “sum over range [i, j]” queries"],
+  hints: ["number of subarrays whose sum equals k", "subarray sum", "range sum query", "values can be negative"],
+  how: ["prefix_count = {0: 1}: before the array starts, the sum 0 “happened” once.", "Add the number to running_sum.", "needed = running_sum − target: an earlier running sum equal to this gives a subarray that sums to target.", "Add how many times needed has appeared.", "Record the current running_sum in the book."],
+  complexity: "O(n) time, O(n) memory.",
+  pitfall: "Forget {0: 1} and you lose the subarrays that start at the very first element.",
+  legend: [["cur", "current number"], ["ok", "subarray found"]],
+  code: `def count_subarrays_with_sum(nums, target):
+    prefix_count = {0: 1}          # running sum → how many times we've seen it
+    running_sum = 0
+    result = 0
+    for value in nums:
+        running_sum += value                    # sum from the start up to here
+        needed = running_sum - target           # which earlier sum we need
+        result += prefix_count.get(needed, 0)   # that many subarrays end here
+        prefix_count[running_sum] = prefix_count.get(running_sum, 0) + 1
+    return result`,
+  examples: [{label: "nums = [1, 2, 3, -2, 2], target = 3", args: {nums: [1,2,3,-2,2], target: 3}}],
+  trace({nums, target}, {at, push, steps}){
+    const count = new Map([[0, 1]]), positions = new Map([[0, [-1]]]);
+    let rs = 0, result = 0; const found = [];
+    const book = (o = {}) => D("prefix_count", [...count.entries()].map(([k, v]) => [String(k), String(v)]), o);
+    const bookStr = () => "{" + [...count.entries()].map(([k, v]) => k + ": " + v).join(", ") + "}";
+    const arr = (i, rng) => A("nums", nums, {cls: Object.fromEntries(nums.map((_, j) => [j, rng && j >= rng[0] && j <= rng[1] ? "ok" : j === i ? "cur" : ""])), ptr: i != null ? {[i]: ["value"]} : {}});
+    const foundBlock = () => RW("subarrays found", found.length ? found.map(f => ({text: py(nums.slice(f[0], f[1] + 1)) + "  (positions " + f[0] + "…" + f[1] + ")", cls: "ok"})) : [{text: "none yet", cls: "dim"}]);
+    const vars = (o) => Object.assign({running_sum: String(rs), result: String(result), prefix_count: bookStr()}, o);
+    push(at("def count_subarrays"), "Counting subarrays that sum to <b>" + target + "</b>. There are negative numbers, so a window won't do.", {target: String(target)}, [arr(null), book(), foundBlock()]);
+    push(at("prefix_count = {0: 1}"), "The book says: “before the array starts, running sum 0 appeared 1 time”. Without it we'd lose the subarrays that start at the beginning.", vars(), [arr(null), book({hi: {"0": "new"}}), foundBlock()]);
+    push(at("running_sum = 0"), "The running sum is 0 so far.", vars(), [arr(null), book(), foundBlock()]);
+    push(at("result = 0"), "Subarrays found: 0.", vars(), [arr(null), book(), foundBlock()]);
+    nums.forEach((v, i) => {
+      push(at("for value in nums"), "Next number: <b>" + v + "</b>.", vars({value: String(v)}), [arr(i), book(), foundBlock()]);
+      rs += v;
+      push(at("running_sum += value"), "Running sum from the start up to here: <b>" + rs + "</b>.", vars({value: String(v)}), [arr(i), book(), foundBlock()]);
+      const need = rs - target;
+      push(at("needed = running_sum"), "If the running sum was " + rs + " − " + target + " = <b>" + need + "</b> at some earlier point, the numbers from there to here add up to exactly " + target + ".", vars({value: String(v), needed: String(need)}), [arr(i), book(count.has(need) ? {hi: {[String(need)]: "look"}} : {ghost: String(need)}), foundBlock()]);
+      const c = count.get(need) || 0;
+      let rng = null;
+      if (c){ (positions.get(need) || []).forEach(p => found.push([p + 1, i])); rng = [positions.get(need)[positions.get(need).length - 1] + 1, i]; }
+      result += c;
+      push(at("result += prefix_count"), c ? "Sum " + need + " appeared " + (c === 1 ? "once, so 1 subarray ends" : c + " times, so " + c + " subarrays end") + " here. result = <b>" + result + "</b>." : "Sum " + need + " never appeared, so no new subarrays.", vars({value: String(v), needed: String(need)}), [arr(i, rng), book(c ? {hi: {[String(need)]: "ok"}} : {}), foundBlock()]);
+      count.set(rs, (count.get(rs) || 0) + 1);
+      positions.set(rs, (positions.get(rs) || []).concat([i]));
+      push(at("prefix_count[running_sum]"), "Record in the book that running sum " + rs + " appeared (" + plural(count.get(rs), "time", "times") + " so far).", vars({value: String(v)}), [arr(i), book({hi: {[String(rs)]: "new"}}), foundBlock()]);
+    });
+    push(at("return result"), "Total subarrays that sum to " + target + ": " + result + ".", vars(), [arr(null), foundBlock(), RES("return " + result)]);
+    return steps;
+  }
+},
+/* ===== 7. Stack ===== */
+{
+  id: "stack", group: "ds",
+  title: "Stack",
+  sub: "Valid brackets",
+  what: "A stack of plates: you put plates on top and take them only from the top. Last in, first out. For brackets: the bracket opened last must be closed first.",
+  when: ["brackets and nesting", "“undo the last action”", "nearest greater or smaller element", "evaluating expressions"],
+  hints: ["valid parentheses", "balanced", "nested", "undo", "next greater element"],
+  how: ["Opening bracket: push it onto the stack.", "Closing bracket: its pair must be on top. If it is, pop it. If not, the string is invalid.", "At the end the stack must be empty."],
+  complexity: "O(n).",
+  pitfall: "Before stack[-1], check that the stack isn't empty. Otherwise a string like \")(\" raises IndexError.",
+  legend: [["cur", "current character"], ["ok", "pair found"], ["bad", "error"]],
+  code: `def is_valid_brackets(text):
+    matching_open = {')': '(', ']': '[', '}': '{'}
+    stack = []
+    for char in text:
+        if char in '([{':                 # an opening bracket?
+            stack.append(char)            # put it on the stack
+        else:                             # a closing bracket
+            if not stack or stack[-1] != matching_open[char]:
+                return False              # empty, or the wrong one on top
+            stack.pop()                   # pair found → take it off
+    return len(stack) == 0`,
+  examples: [{label: "text = \"([]{})\"", args: {text: "([]{})"}}, {label: "text = \"([)]\"", args: {text: "([)]"}}, {label: "text = \"(()\"", args: {text: "(()"}}],
+  trace({text}, {at, push, steps}){
+    const pairs = {")": "(", "]": "[", "}": "{"}; const stack = []; const chars = text.split("");
+    const arr = (i, c = "cur") => A("text", chars, {cls: i != null ? {[i]: c} : {}, ptr: i != null ? {[i]: ["char"]} : {}});
+    const st = (o = {}) => S("stack (right = top)", stack.slice(), Object.assign({empty: ui("empty"), ends: ["bottom", "top"]}, o));
+    const vars = (o) => Object.assign({stack: py(stack.map(q))}, o);
+    push(at("def is_valid"), "Checking the string " + q(text) + ".", {text: q(text)}, [arr(null), st()]);
+    push(at("matching_open ="), "Pair table: for each closing bracket, its opening one.", {}, [arr(null), D("matching_open", [[q(")"), q("(")], [q("]"), q("[")], [q("}"), q("{")]])]);
+    push(at("stack = []"), "The stack is empty.", vars(), [arr(null), st()]);
+    for (let i = 0; i < chars.length; i++){
+      const ch = chars[i];
+      push(at("for char in text"), "Next character: <b>" + ch + "</b>.", vars({char: q(ch)}), [arr(i), st()]);
+      if ("([{".includes(ch)){
+        push(at("if char in"), ch + " is an opening bracket.", vars({char: q(ch)}), [arr(i), st()]);
+        stack.push(ch);
+        push(at("stack.append(char)"), "Push " + ch + " onto the top of the stack. Now we wait for someone to close it.", vars({char: q(ch)}), [arr(i), st({last: "new"})]);
+      } else {
+        push(at("if char in"), ch + " is not an opening bracket.", vars({char: q(ch)}), [arr(i), st()]);
+        push(at("else:"), "So it's a closing one. The top of the stack must be " + pairs[ch] + ".", vars({char: q(ch)}), [arr(i), st({last: "cur"})]);
+        if (!stack.length || stack[stack.length - 1] !== pairs[ch]){
+          push(at("if not stack or"), !stack.length ? "The stack is empty: there's nothing to close." : "The top is " + stack[stack.length - 1] + ", but we need " + pairs[ch] + ". Not a pair!", vars({char: q(ch)}), [arr(i, "bad"), st({last: "bad"})]);
+          push(at("return False"), "The string is invalid.", vars({char: q(ch)}), [arr(i, "bad"), st(), RES("return False", true)]);
+          return steps;
+        }
+        push(at("if not stack or"), "The top is " + stack[stack.length - 1] + ", which pairs with " + ch + ".", vars({char: q(ch)}), [arr(i, "ok"), st({last: "ok"})]);
+        stack.pop();
+        push(at("stack.pop()"), "Pop " + pairs[ch] + " off the stack: this pair is closed.", vars({char: q(ch)}), [arr(i, "ok"), st()]);
+      }
+    }
+    const ok = stack.length === 0;
+    push(at("return len(stack)"), ok ? "The string ended and the stack is empty: every bracket is closed." : "The string ended, but unclosed brackets are left on the stack: " + stack.join(" ") + ".", vars(), [arr(null), st(), RES("return " + (ok ? "True" : "False"), !ok)]);
+    return steps;
+  }
+},
+/* ===== 8. Heap ===== */
+{
+  id: "heap", group: "ds",
+  title: "Heap",
+  sub: "The k largest numbers",
+  what: "A heap is a box that hands you its <b>smallest</b> element instantly. For top-k, keep only k numbers in the box. Once there are k+1, throw out the smallest. At the end, the k largest remain.",
+  when: ["k largest, smallest, most frequent or closest", "“always take the cheapest or the earliest”", "merging k sorted lists"],
+  hints: ["k largest", "kth smallest", "top k frequent", "k closest points", "always pick the smallest"],
+  how: ["heappush puts a number into the heap.", "The top (min_heap[0]) is always the smallest.", "Size above k: heappop throws out the smallest.", "At the end the heap holds the k largest."],
+  complexity: "O(n log k).",
+  pitfall: "Python's heapq only does a MIN heap. For a max heap, push -value and flip the sign when you pop.",
+  legend: [["top", "heap top (minimum)"], ["cur", "just pushed"], ["bad", "throwing out"]],
+  code: `import heapq
+
+def top_k_largest(nums, k):
+    min_heap = []                         # the smallest is always on top
+    for value in nums:
+        heapq.heappush(min_heap, value)   # put it in
+        if len(min_heap) > k:             # more than k now?
+            heapq.heappop(min_heap)       # throw out the smallest
+    return sorted(min_heap, reverse=True)`,
+  examples: [{label: "nums = [5, 1, 9, 3, 7, 2, 8], k = 3", args: {nums: [5,1,9,3,7,2,8], k: 3}}],
+  trace({nums, k}, {at, push, steps}){
+    const h = [];
+    const hpush = x => { h.push(x); let i = h.length - 1; while (i > 0){ const p = (i - 1) >> 1; if (h[p] > h[i]){ [h[p], h[i]] = [h[i], h[p]]; i = p; } else break; } return i; };
+    const hpop = () => { const top = h[0]; const last = h.pop(); if (h.length){ h[0] = last; let i = 0; for (;;){ const l = 2*i+1, r = l+1; let m = i; if (l < h.length && h[l] < h[m]) m = l; if (r < h.length && h[r] < h[m]) m = r; if (m === i) break; [h[m], h[i]] = [h[i], h[m]]; i = m; } } return top; };
+    const arr = (i) => A("nums", nums, {cls: Object.fromEntries(nums.map((_, j) => [j, j === i ? "cur" : j < (i == null ? -1 : i) ? "dim" : ""])), ptr: i != null ? {[i]: ["value"]} : {}});
+    const tree = (o = {}) => TR("min_heap as a tree (top = minimum)", h.slice(), o);
+    const vars = (o) => Object.assign({k: String(k), min_heap: py(h)}, o);
+    push(at("def top_k"), "Find the <b>" + k + "</b> largest numbers.", vars(), [arr(null), tree()]);
+    push(at("min_heap = []"), "The heap is empty.", vars(), [arr(null), tree()]);
+    nums.forEach((v, i) => {
+      push(at("for value in nums"), "Next number: <b>" + v + "</b>.", vars({value: String(v)}), [arr(i), tree()]);
+      const pos = hpush(v);
+      push(at("heappush"), "Push " + v + ". The heap “bubbles up” so the smallest ends up on top: right now that's " + h[0] + ".", vars({value: String(v)}), [arr(i), tree({cur: pos})]);
+      if (h.length > k){
+        push(at("if len(min_heap) > k"), "The heap holds " + h.length + " > " + k + " numbers: one too many.", vars({value: String(v)}), [arr(i), tree({bad: 0})]);
+        const out = hpop();
+        push(at("heappop"), "Throw out the smallest: <b>" + out + "</b>. It's definitely not in the top " + k + ".", vars({value: String(v), thrown_out: String(out)}), [arr(i), tree()]);
+      } else {
+        push(at("if len(min_heap) > k"), "The heap holds " + h.length + " ≤ " + k + ", nothing to throw out yet.", vars({value: String(v)}), [arr(i), tree()]);
+      }
+    });
+    const res = h.slice().sort((a, b) => b - a);
+    push(at("return sorted"), "The heap now holds the " + k + " largest. Sort them in descending order.", vars(), [tree(), RES("return " + py(res))]);
+    return steps;
+  }
+},
+/* ===== Quickselect ===== */
+{
+  id: "quickselect", group: "ds",
+  title: "Quickselect: kth largest",
+  sub: "Find the kth largest without a full sort",
+  what: "Pick a <b>pivot</b> number and split a chunk of the array: smaller numbers go left, bigger ones go right. After that the pivot sits exactly where it would be in the sorted array. If that's the position we need, we're done. If not, we keep going only in the half that holds the answer and throw the other half away.",
+  when: ["you need the kth largest (or the median), not the whole sorted list", "the interviewer asks “can you do better than O(n log n)?”", "you're allowed to change the array in place"],
+  hints: ["kth largest element", "kth smallest", "median", "without sorting", "O(n) average"],
+  how: ["target = the answer's position in the array sorted ascending: len − k.", "pivot = the last element of the chunk (random in real code).", "store is a boundary: everything left of it is smaller than pivot. Walk the chunk and swap each smaller number into the store slot.", "Put pivot into the store slot. Now it's in its “sorted” place.", "store == target: that's the answer. store < target: search to the right. Otherwise search to the left."],
+  complexity: "O(n) on average: n + n/2 + n/4 + … ≈ 2n. O(n²) in the worst case.",
+  pitfall: "If the pivot is always the largest or the smallest (say, the array is already sorted), each round drops only one element and you get O(n²). Pick the pivot at random: random.randint(low, high), then swap it with nums[high].",
+  legend: [["cur", "pivot"], ["src", "comparing"], ["ok", "smaller than pivot"], ["d2", "not smaller than pivot"], ["dim", "thrown out"]],
+  code: `def kth_largest(nums, k):
+    target = len(nums) - k             # the answer's position once sorted
+    low, high = 0, len(nums) - 1       # the chunk we're still searching
+    while True:
+        pivot = nums[high]             # the pivot (random in real code)
+        store = low                    # everything left of store is < pivot
+        for index in range(low, high):
+            if nums[index] < pivot:
+                nums[store], nums[index] = nums[index], nums[store]
+                store += 1
+        nums[store], nums[high] = nums[high], nums[store]   # pivot into its place
+        if store == target:
+            return nums[store]
+        if store < target:
+            low = store + 1            # the answer is to the right
+        else:
+            high = store - 1           # the answer is to the left`,
+  examples: [{label: "nums = [5, 1, 9, 3, 7, 2, 8], k = 3", args: {nums: [5,1,9,3,7,2,8], k: 3}}, {label: "nums = [3, 2, 1, 5, 6, 4], k = 2", args: {nums: [3,2,1,5,6,4], k: 2}}],
+  trace({nums: input, k}, {at, push, steps}){
+    const nums = input.slice(), n = nums.length, target = n - k;
+    let low = 0, high = n - 1, store = null, index = null, pivotPos = null;
+    const arr = (o = {}) => {
+      const cls = {}, ptr = {};
+      for (let i = 0; i < n; i++){
+        if (i < low || i > high) cls[i] = "dim";
+        else if (o.done && i === o.done) cls[i] = "ok";
+        else if (pivotPos != null && i === pivotPos) cls[i] = "cur";
+        else if (store != null && i < store) cls[i] = "ok";
+        else if (store != null && index != null && i >= store && i < index) cls[i] = "d2";
+        if (o.cmp != null && i === o.cmp) cls[i] = "src";
+        if (o.swap && o.swap.includes(i)) cls[i] = "src";
+      }
+      const add = (i, l) => { if (i != null && i >= 0 && i < n) ptr[i] = (ptr[i] || []).concat([l]); };
+      add(low, "low"); add(high, "high"); if (store != null) add(store, "store"); if (o.cmp != null) add(o.cmp, "index"); add(target, "target");
+      return A("nums", nums.slice(), {cls, ptr});
+    };
+    const sorted = () => S("for comparison: sorted ascending", input.slice().sort((a, b) => a - b).map(String));
+    const vars = (o) => Object.assign({target: String(target), low: String(low), high: String(high), pivot: pivotPos != null ? String(nums[pivotPos]) : "—", store: store == null ? "—" : String(store), nums: py(nums)}, o);
+    push(at("def kth_largest"), ("Looking for the <b>" + ordinal(k) + " largest</b> number in ") + py(input) + ".", {k: String(k)}, [A("nums", nums.slice()), sorted()]);
+    push(at("target = len"), "In the array sorted ascending, the " + ordinal(k) + " largest sits at position " + n + " − " + k + " = <b>" + target + "</b>. We're looking for the number that lands at position " + target + ".", vars(), [arr(), sorted()]);
+    push(at("low, high = 0"), "For now we search the whole array: positions " + low + "…" + high + ".", vars(), [arr(), sorted()]);
+    while (true){
+      store = null; index = null; pivotPos = null;
+      push(at("while True"), "New round. Chunk: positions " + low + "…" + high + ".", vars(), [arr()]);
+      pivotPos = high;
+      push(at("pivot = nums[high]"), "Pivot: the last number in the chunk, <b>" + nums[high] + "</b>. Split the chunk: numbers below " + nums[high] + " go left, the rest go right.", vars(), [arr()]);
+      store = low;
+      push(at("store = low"), "store = " + low + ": the next number smaller than pivot goes here. The green zone (smaller than pivot) is empty for now.", vars(), [arr()]);
+      const pivot = nums[high];
+      for (index = low; index < high; index++){
+        if (nums[index] < pivot){
+          push(at("if nums[index] < pivot"), nums[index] + " < " + pivot + ": this number belongs in the green zone.", vars({index: String(index)}), [arr({cmp: index})]);
+          const a = store, b = index;
+          [nums[store], nums[index]] = [nums[index], nums[store]];
+          push(at("nums[store], nums[index]"), a === b ? "It's already at store (" + a + "), so it swaps with itself." : "Swap positions " + a + " and " + b + ": " + nums[a] + " moves to the edge of the green zone.", vars({index: String(index)}), [arr({swap: [a, b]})]);
+          store++;
+          push(at("store += 1"), "The green zone grew: store = " + store + ".", vars({index: String(index)}), [arr({cmp: index})]);
+        } else {
+          push(at("if nums[index] < pivot"), nums[index] + " ≥ " + pivot + ": it stays in the orange zone, nothing to do.", vars({index: String(index)}), [arr({cmp: index})]);
+        }
+      }
+      index = high;
+      const a = store;
+      [nums[store], nums[high]] = [nums[high], nums[store]];
+      pivotPos = store;
+      push(at("nums[store], nums[high]"), "Put pivot " + pivot + " at position store = " + a + ": everything to its left is smaller, everything to its right is not. This is its place in the sorted array.", vars(), [arr({swap: [a, high]}), sorted()]);
+      if (store === target){
+        push(at("if store == target"), "The pivot landed at position " + store + ", which is exactly target!", vars(), [arr({done: store}), sorted()]);
+        push(at("return nums[store]"), "Answer: <b>" + nums[store] + "</b>. No need to sort the whole array.", vars(), [arr({done: store}), sorted(), RES("return " + nums[store])]);
+        return steps;
+      }
+      push(at("if store == target"), "The pivot is at position " + store + ", but we need " + target + ".", vars(), [arr(), sorted()]);
+      if (store < target){
+        push(at("if store < target"), store + " < " + target + ": the answer is to the right of the pivot. Throw away the left part along with the pivot.", vars(), [arr()]);
+        low = store + 1;
+        store = null; pivotPos = null;
+        push(at("low = store + 1"), "low = " + low + ". Now we search only " + low + "…" + high + ".", vars(), [arr()]);
+      } else {
+        push(at("if store < target"), store + " > " + target + ": the answer is to the left of the pivot.", vars(), [arr()]);
+        push(at("else:"), "Go into else and throw away the right part along with the pivot.", vars(), [arr()]);
+        high = store - 1;
+        store = null; pivotPos = null;
+        push(at("high = store - 1"), "high = " + high + ". Now we search only " + low + "…" + high + ".", vars(), [arr()]);
+      }
+    }
+  }
+},
+/* ===== 9. Binary search ===== */
+{
+  id: "binary-search", group: "bsearch",
+  title: "Binary search",
+  sub: "Find a number in a sorted array",
+  what: "The “guess a number from 1 to 100” game: say the middle, hear “higher” or “lower”, and throw away half. 100 → 50 → 25 → … takes about 7 guesses.",
+  when: ["searching a sorted array", "n up to 10⁹ and beyond", "finding the first position where a condition becomes true"],
+  hints: ["sorted", "find the position", "O(log n)", "first / last occurrence", "search insert position"],
+  how: ["low and high bound the range where the answer can still be.", "middle = the midpoint.", "Found it: that's the answer. Number too small: low = middle + 1. Too big: high = middle − 1.", "The range is empty (low > high): the number isn't there."],
+  complexity: "O(log n): about 30 steps for 10⁹.",
+  pitfall: "Write low = middle instead of middle + 1 and you get an infinite loop. The range has to shrink on every step.",
+  legend: [["cur", "middle"], ["dim", "thrown out"], ["ok", "found"]],
+  code: `def find_index(sorted_nums, target):
+    low = 0
+    high = len(sorted_nums) - 1
+    while low <= high:                  # the search range isn't empty
+        middle = (low + high) // 2      # look at the middle
+        if sorted_nums[middle] == target:
+            return middle
+        if sorted_nums[middle] < target:
+            low = middle + 1            # the answer is to the right
+        else:
+            high = middle - 1           # the answer is to the left
+    return -1`,
+  examples: [{label: "target = 23", args: {nums: [2,5,8,12,16,23,38,56,72,91], target: 23}}, {label: "target = 30 (missing)", args: {nums: [2,5,8,12,16,23,38,56,72,91], target: 30}}],
+  trace({nums, target}, {at, push, steps}){
+    let low = 0, high = nums.length - 1, mid = null;
+    const arr = (found) => { const cls = {}, ptr = {}; nums.forEach((_, i) => { if (i < low || i > high) cls[i] = "dim"; }); if (mid != null) cls[mid] = found ? "ok" : "cur";
+      const add = (i, l) => { if (i >= 0 && i < nums.length) ptr[i] = (ptr[i] || []).concat([l]); }; add(low, "low"); if (mid != null) add(mid, "mid"); add(high, "high"); return A("sorted_nums", nums, {cls, ptr}); };
+    const vars = (o) => Object.assign({low: String(low), high: String(high), middle: mid == null ? "—" : String(mid)}, o);
+    push(at("def find_index"), "Looking for <b>" + target + "</b> in a sorted array.", {target: String(target)}, [arr()]);
+    push(at("low = 0"), "Left bound of the search range: 0.", vars(), [arr()]);
+    push(at("high = len"), "Right bound: " + high + ". The answer is somewhere in between.", vars(), [arr()]);
+    while (true){
+      if (!(low <= high)){ mid = null; push(at("while low <= high"), "low = " + low + " > high = " + high + ": the range is empty.", vars(), [arr()]); break; }
+      push(at("while low <= high"), "Range " + low + "…" + high + " isn't empty (" + plural(high - low + 1, "number", "numbers") + ").", vars(), [arr()]);
+      mid = Math.floor((low + high) / 2);
+      push(at("middle = (low"), "Middle: (" + low + " + " + high + ") // 2 = " + mid + ". The number there is <b>" + nums[mid] + "</b>.", vars(), [arr()]);
+      if (nums[mid] === target){
+        push(at("if sorted_nums[middle] == target"), nums[mid] + " == " + target + ". Found it!", vars(), [arr(true)]);
+        push(at("return middle"), "Answer: position " + mid + ".", vars(), [arr(true), RES("return " + mid)]);
+        return steps;
+      }
+      push(at("if sorted_nums[middle] == target"), nums[mid] + " ≠ " + target + ".", vars(), [arr()]);
+      if (nums[mid] < target){
+        push(at("if sorted_nums[middle] < target"), nums[mid] + " < " + target + ": the target is to the right. Throw away everything left of middle, middle included.", vars(), [arr()]);
+        low = mid + 1; mid = null;
+        push(at("low = middle + 1"), "low = " + low + ".", vars(), [arr()]);
+      } else {
+        push(at("if sorted_nums[middle] < target"), nums[mid] + " > " + target + ": the target is to the left.", vars(), [arr()]);
+        push(at("else:"), "Go into else and throw away the right half.", vars(), [arr()]);
+        high = mid - 1; mid = null;
+        push(at("high = middle - 1"), "high = " + high + ".", vars(), [arr()]);
+      }
+    }
+    push(at("return -1"), target + " is not in the array.", vars(), [arr(), RES("return -1", true)]);
+    return steps;
+  }
+},
+/* ===== 10. Binary search on answer ===== */
+{
+  id: "search-answer", group: "bsearch",
+  title: "Binary search on the answer",
+  sub: "Minimum truck capacity",
+  what: "We guess <b>the answer itself</b>. Computing it directly is hard, but checking a guess is easy: “is capacity 6 enough?”. If 6 is enough, so are 7 and 8. So binary search finds the smallest capacity that works.",
+  when: ["“the minimum or maximum X at which it's possible to…”", "the answer is a number from a huge range", "a yes/no check for a guess is easy to write"],
+  hints: ["minimum capacity", "minimum time / speed", "maximize the minimum", "within D days", "answer up to 10⁹"],
+  how: ["low = the smallest possible answer, high = the largest.", "Take the middle and check it: can_ship(middle).", "Enough: the answer is ≤ middle, so high = middle.", "Not enough: the answer is bigger, so low = middle + 1.", "low == high: that's the answer."],
+  complexity: "O(n · log(range)): the check is O(n), and there are about 30 guesses.",
+  pitfall: "The check must be monotonic: if X works, everything above X works too. Otherwise binary search gets it wrong.",
+  legend: [["cur", "guess (middle)"], ["dim", "thrown out"], ["d0", "color = day"]],
+  code: `def min_ship_capacity(weights, days):
+    def can_ship(capacity):              # check one guess
+        days_used, current_load = 1, 0
+        for weight in weights:
+            if current_load + weight > capacity:
+                days_used += 1           # doesn't fit → a new day
+                current_load = 0
+            current_load += weight
+        return days_used <= days
+
+    low = max(weights)                   # can't go any lower
+    high = sum(weights)                  # no need to go higher
+    while low < high:
+        middle = (low + high) // 2
+        if can_ship(middle):
+            high = middle                # enough → try smaller
+        else:
+            low = middle + 1             # not enough → go bigger
+    return low`,
+  examples: [{label: "weights = [3, 2, 2, 4, 1, 4], days = 3", args: {weights: [3,2,2,4,1,4], days: 3}}],
+  trace({weights, days}, {at, push, steps}){
+    let low = Math.max(...weights), high = weights.reduce((a, b) => a + b, 0), mid = null;
+    const LO = low, HI = high;
+    const range = () => { const items = [], cls = {}, ptr = {}; for (let v = LO; v <= HI; v++){ const i = v - LO; items.push(v); if (v < low || v > high) cls[i] = "dim"; if (v === mid) cls[i] = "cur"; } const add = (v, l) => { if (v >= LO && v <= HI) ptr[v - LO] = (ptr[v - LO] || []).concat([l]); }; add(low, "low"); if (mid != null) add(mid, "mid"); add(high, "high"); return A("possible answers (capacity)", items, {cls, ptr, noIdx: true}); };
+    const wb = (dayOf, cur) => A("weights (color = day)", weights, {cls: Object.fromEntries(weights.map((_, i) => [i, i === cur ? "cur" : dayOf[i] != null ? "d" + (dayOf[i] % 5) : ""])), ptr: Object.fromEntries(weights.map((_, i) => [i, dayOf[i] != null ? ["day " + (dayOf[i] + 1)] : []]))});
+    const vars = (o) => Object.assign({low: String(low), high: String(high), middle: mid == null ? "—" : String(mid)}, o);
+    push(at("def min_ship_capacity"), "Packages " + py(weights) + " ship strictly in order. There are <b>" + days + "</b> days. What's the smallest truck capacity that works?", {days: String(days)}, [wb([]), RES("the answer is somewhere between " + LO + " and " + HI)]);
+    push(at("low = max"), "Can't go below " + LO + ": the heaviest package (" + LO + ") wouldn't fit.", vars(), [range(), wb([])]);
+    push(at("high = sum"), "No need to go above " + HI + ": at that capacity everything ships in one day.", vars(), [range(), wb([])]);
+    let checkNo = 0;
+    while (true){
+      if (!(low < high)){ mid = null; push(at("while low < high"), "low == high == " + low + ": one guess left.", vars(), [range()]); break; }
+      push(at("while low < high"), "Guesses left: " + (high - low + 1) + " (" + low + "…" + high + ").", vars(), [range()]);
+      mid = Math.floor((low + high) / 2);
+      push(at("middle = (low"), "Try the middle: (" + low + " + " + high + ") // 2 = <b>" + mid + "</b>.", vars(), [range(), wb([])]);
+      checkNo++;
+      // simulate can_ship
+      const dayOf = []; let used = 1, load = 0;
+      const detail = checkNo === 1;
+      if (detail){
+        push(at("def can_ship"), "Call the check can_ship(" + mid + "). We'll step through it once; after that it works the same way.", vars({capacity: String(mid)}), [range(), wb([])]);
+        push(at("days_used, current_load"), "Start day 1 with an empty truck.", vars({capacity: String(mid), days_used: "1", current_load: "0"}), [range(), wb([])]);
+      }
+      weights.forEach((w, i) => {
+        if (detail) push(at("for weight in weights"), "Next package: weight " + w + ".", vars({capacity: String(mid), days_used: String(used), current_load: String(load), weight: String(w)}), [range(), wb(dayOf, i)]);
+        if (load + w > mid){
+          if (detail) push(at("if current_load + weight"), load + " + " + w + " = " + (load + w) + " > " + mid + ": doesn't fit on today's trip.", vars({capacity: String(mid), days_used: String(used), current_load: String(load), weight: String(w)}), [range(), wb(dayOf, i)]);
+          used++; load = 0;
+          if (detail) push(at("days_used += 1"), "Start day " + used + ".", vars({capacity: String(mid), days_used: String(used), current_load: "0", weight: String(w)}), [range(), wb(dayOf, i)]);
+          if (detail) push(at("current_load = 0"), "The truck is empty again.", vars({capacity: String(mid), days_used: String(used), current_load: "0", weight: String(w)}), [range(), wb(dayOf, i)]);
+        } else if (detail) push(at("if current_load + weight"), load + " + " + w + " = " + (load + w) + " ≤ " + mid + ": it fits.", vars({capacity: String(mid), days_used: String(used), current_load: String(load), weight: String(w)}), [range(), wb(dayOf, i)]);
+        load += w; dayOf[i] = used - 1;
+        if (detail) push(at("current_load += weight"), "Load it. The truck now holds " + load + ".", vars({capacity: String(mid), days_used: String(used), current_load: String(load), weight: String(w)}), [range(), wb(dayOf, i)]);
+      });
+      const ok = used <= days;
+      if (detail) push(at("return days_used <= days"), "Days needed: " + used + ". " + used + (ok ? " ≤ " : " > ") + days + " → " + (ok ? "True" : "False") + ".", vars({capacity: String(mid), days_used: String(used)}), [range(), wb(dayOf)]);
+      push(at("if can_ship(middle)"), "can_ship(" + mid + "): needed <b>" + plural(used, "day", "days") + "</b>. " + (ok ? "That fits, the capacity is enough." : "Doesn't fit in " + days + ", too small."), vars({days_needed: String(used)}), [range(), wb(dayOf)]);
+      if (ok){
+        high = mid; const m = mid; mid = null;
+        push(at("high = middle"), m + " works, but maybe less is enough too. Throw away everything above " + m + ": high = " + high + ".", vars(), [range(), wb(dayOf)]);
+      } else {
+        push(at("else:"), "Go into else.", vars(), [range(), wb(dayOf)]);
+        low = mid + 1; const m = mid; mid = null;
+        push(at("low = middle + 1"), m + " and everything below it doesn't work: low = " + low + ".", vars(), [range(), wb(dayOf)]);
+      }
+    }
+    push(at("return low"), "Minimum capacity: <b>" + low + "</b>. We checked only " + plural(checkNo, "guess", "guesses") + " out of " + (HI - LO + 1) + ".", vars(), [range(), RES("return " + low)]);
+    return steps;
+  }
+},
+/* ===== 11. BFS ===== */
+{
+  id: "bfs", group: "graphs",
+  title: "BFS: shortest path",
+  sub: "Breadth-first search on a grid",
+  what: "Drop a stone into water. The ripple reaches cells at distance 1 first, then 2, then 3. The first time it touches the target, that's the shortest path. The queue makes sure nearer cells are handled before farther ones.",
+  when: ["the minimum number of steps or moves", "a grid or graph where every step “costs” the same", "“fire” or “infection” spreading from sources"],
+  hints: ["shortest path", "minimum number of moves", "minimum steps", "grid with obstacles", "0 is empty, 1 is a wall"],
+  how: ["Put the start in the queue and mark it visited.", "Take whoever has waited longest (popleft).", "Is it the target? Return steps.", "Add the neighbors that are inside the grid, not a wall and not visited yet, with one more step.", "The queue ran out: the target can't be reached."],
+  complexity: "O(rows × cols): each cell enters the queue once.",
+  pitfall: "Mark a cell visited when you ADD it to the queue, not when you take it out. Otherwise the same cell ends up in the queue many times.",
+  legend: [["cur", "processing"], ["queued", "in the queue"], ["seen", "visited (number = steps)"], ["wall", "wall"], ["path", "path"]],
+  code: `from collections import deque
+
+def shortest_path(grid):
+    rows, cols = len(grid), len(grid[0])
+    queue = deque([(0, 0, 0)])            # (row, col, steps)
+    visited = {(0, 0)}
+    directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]   # down, up, right, left
+    while queue:
+        row, col, steps = queue.popleft() # whoever has waited longest
+        if (row, col) == (rows - 1, cols - 1):
+            return steps                  # the ripple reached the target
+        for row_shift, col_shift in directions:
+            next_row, next_col = row + row_shift, col + col_shift
+            inside = 0 <= next_row < rows and 0 <= next_col < cols
+            if inside and grid[next_row][next_col] == 0 \\
+                    and (next_row, next_col) not in visited:
+                visited.add((next_row, next_col))
+                queue.append((next_row, next_col, steps + 1))
+    return -1`,
+  examples: [{label: "5×5 grid", args: {grid: [[0,0,0,1,0],[1,1,0,1,0],[0,0,0,0,0],[0,1,1,1,0],[0,0,0,1,0]]}}, {label: "unreachable target", args: {grid: [[0,0,1],[1,0,1],[0,1,0]]}}],
+  trace({grid}, {at, span, push, steps}){
+    const R = grid.length, C = grid[0].length;
+    const dist = grid2(R, C, () => null), parent = new Map();
+    const queue = [[0, 0, 0]]; const visited = new Set(["0,0"]); dist[0][0] = 0;
+    const g = (cur, extra = {}, path = null) => {
+      const inQ = new Set(queue.map(([r, c]) => r + "," + c));
+      const pathSet = new Set(path || []);
+      const cells = grid2(R, C, (r, c) => grid[r][c] === 1 ? "" : dist[r][c] != null ? String(dist[r][c]) : (r === R - 1 && c === C - 1 ? "★" : ""));
+      const cls = grid2(R, C, (r, c) => {
+        const key = r + "," + c;
+        if (grid[r][c] === 1) return "wall";
+        if (extra[key]) return extra[key];
+        if (pathSet.has(key)) return "path";
+        if (cur && cur[0] === r && cur[1] === c) return "cur";
+        if (inQ.has(key)) return "seen queued";
+        if (visited.has(key)) return "seen";
+        return "";
+      });
+      return G("grid (number = steps from the start)", cells, cls);
+    };
+    const qb = (o = {}) => S("queue (left = waited longest)", queue.map(([r, c, s]) => py(T(r, c, s))), Object.assign({empty: ui("empty"), ends: ["front", "back"]}, o));
+    const vars = (o) => Object.assign({queue: py(queue.map(x => T(...x))), visited: "{" + [...visited].map(k => "(" + k.replace(",", ", ") + ")").join(", ") + "}"}, o);
+    push(at("def shortest_path"), "Going from the top-left corner to the bottom-right one (★). Dark cells are walls.", {}, [g(null), qb()]);
+    push(at("rows, cols"), "Grid " + R + " × " + C + ".", {rows: String(R), cols: String(C)}, [g(null), qb()]);
+    push(at("queue = deque"), "Put the start in the queue: cell (0, 0), 0 steps.", vars(), [g(null), qb({last: "new"})]);
+    push(at("visited = {(0, 0)}"), "Mark the start visited right away.", vars(), [g(null), qb()]);
+    push(at("directions ="), "Four directions: down, up, right, left.", vars(), [g(null), qb()]);
+    while (queue.length){
+      push(at("while queue"), "The queue holds " + plural(queue.length, "cell", "cells") + ", keep going.", vars(), [g(null), qb()]);
+      const [r, c, s] = queue.shift();
+      push(at("queue.popleft()"), "Take cell <b>(" + r + ", " + c + ")</b> from the front of the queue. It's " + plural(s, "step", "steps") + " away.", vars({row: String(r), col: String(c), steps: String(s)}), [g([r, c]), qb()]);
+      if (r === R - 1 && c === C - 1){
+        const path = []; let key = r + "," + c; while (key){ path.push(key); key = parent.get(key); }
+        push(at("if (row, col) =="), "That's the target!", vars({row: String(r), col: String(c), steps: String(s)}), [g([r, c], {}, path), qb()]);
+        push(at("return steps"), "The ripple reached the target in <b>" + s + "</b> steps. Green shows one of the shortest paths.", vars({steps: String(s)}), [g(null, {}, path), RES("return " + s)]);
+        return steps;
+      }
+      push(at("if (row, col) =="), "Not the target.", vars({row: String(r), col: String(c), steps: String(s)}), [g([r, c]), qb()]);
+      const extra = {}; const notes = [];
+      const names = ["down", "up", "right", "left"];
+      DIRS.forEach(([dr, dc], di) => {
+        const nr = r + dr, nc = c + dc, key = nr + "," + nc;
+        const inside = nr >= 0 && nr < R && nc >= 0 && nc < C;
+        if (!inside){ notes.push(names[di] + ": off the edge"); return; }
+        if (grid[nr][nc] === 1){ notes.push(names[di] + ": wall"); return; }
+        if (visited.has(key)){ notes.push(names[di] + ": already visited"); return; }
+        visited.add(key); dist[nr][nc] = s + 1; parent.set(key, r + "," + c); queue.push([nr, nc, s + 1]);
+        extra[key] = "seen queued add"; notes.push(names[di] + ": <b>add (" + nr + ", " + nc + ")</b>");
+      });
+      push(span(at("for row_shift"), at("queue.append")), "Check the neighbors. " + notes.join("; ") + ".", vars({row: String(r), col: String(c), steps: String(s)}), [g([r, c], extra), qb()]);
+    }
+    push(at("return -1"), "The queue is empty and we never reached the target. There's no path.", vars(), [g(null), RES("return -1", true)]);
+    return steps;
+  }
+},
+/* ===== 12. DFS ===== */
+{
+  id: "dfs", group: "graphs",
+  title: "DFS: islands",
+  sub: "Depth-first search, connected regions",
+  what: "Exploring a maze: keep going forward while you can, and back up at a dead end. We don't need the shortest path here; we need to cover everything we can reach. Each such sweep paints one whole island.",
+  when: ["how many islands, regions, groups", "are two points connected", "visit everything reachable"],
+  hints: ["number of islands", "connected components", "regions", "flood fill", "1 is land, 0 is water"],
+  how: ["Go through every cell of the grid.", "Found land we haven't seen: that's a new island, count += 1.", "explore_island walks the whole island and marks its cells.", "Marked cells never start a new island."],
+  complexity: "O(rows × cols).",
+  pitfall: "Recursive DFS on a big grid hits Python's recursion limit (about 1000). Use a list as the stack, like here.",
+  legend: [["land", "land"], ["water", "water"], ["isl0", "color = island number"], ["cur", "current cell"]],
+  code: `def count_islands(grid):
+    rows, cols = len(grid), len(grid[0])
+    visited = set()
+    directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+
+    def explore_island(start_row, start_col):
+        stack = [(start_row, start_col)]
+        visited.add((start_row, start_col))
+        while stack:
+            row, col = stack.pop()          # the last one added → go deeper
+            for row_shift, col_shift in directions:
+                next_row, next_col = row + row_shift, col + col_shift
+                inside = 0 <= next_row < rows and 0 <= next_col < cols
+                if inside and grid[next_row][next_col] == 1 \\
+                        and (next_row, next_col) not in visited:
+                    visited.add((next_row, next_col))
+                    stack.append((next_row, next_col))
+
+    island_count = 0
+    for row in range(rows):
+        for col in range(cols):
+            if grid[row][col] == 1 and (row, col) not in visited:
+                island_count += 1           # a new island!
+                explore_island(row, col)    # mark all of it
+    return island_count`,
+  examples: [{label: "4×5 grid", args: {grid: [[1,1,0,0,1],[1,0,0,1,1],[0,0,1,0,0],[1,0,1,1,0]]}}],
+  trace({grid}, {at, span, push, steps}){
+    const R = grid.length, C = grid[0].length, island = grid2(R, C, () => null);
+    const visited = new Set(); let count = 0; const stack = [];
+    const g = (cur, extra = {}) => G("grid (1 = land, 0 = water)", grid2(R, C, (r, c) => String(grid[r][c])), grid2(R, C, (r, c) => {
+      const key = r + "," + c; if (extra[key]) return extra[key];
+      if (cur && cur[0] === r && cur[1] === c) return "cur";
+      if (island[r][c] != null) return "isl" + (island[r][c] % 5);
+      return grid[r][c] === 1 ? "land" : "water"; }));
+    const sb = (o = {}) => S("stack (right = top, we take from here)", stack.map(([r, c]) => py(T(r, c))), Object.assign({empty: ui("empty"), ends: ["bottom", "top"]}, o));
+    const vars = (o) => Object.assign({island_count: String(count)}, o);
+    push(at("def count_islands"), "Counting islands. An island is a group of land cells (1) joined by their sides.", {}, [g(null)]);
+    push(at("visited = set()"), "No cells visited yet.", {visited: "set()"}, [g(null)]);
+    push(at("island_count = 0"), "Islands so far: 0.", vars(), [g(null)]);
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++){
+      const key = r + "," + c;
+      if (grid[r][c] === 1 && !visited.has(key)){
+        push(at("if grid[row][col] == 1"), "Cell (" + r + ", " + c + "): land we haven't seen yet. That's a <b>new island</b>!", vars({row: String(r), col: String(c)}), [g([r, c])]);
+        count++;
+        push(at("island_count += 1"), "Islands: " + count + ".", vars({row: String(r), col: String(c)}), [g([r, c])]);
+        push(at("explore_island(row, col)"), "Now walk this whole island to mark its cells.", vars({row: String(r), col: String(c)}), [g([r, c])]);
+        stack.push([r, c]); visited.add(key); island[r][c] = count - 1;
+        push(span(at("stack = [(start_row"), at("visited.add((start_row")), "Push the starting cell onto the stack and mark it.", vars({start_row: String(r), start_col: String(c)}), [g(null), sb({last: "new"})]);
+        while (stack.length){
+          const [cr, cc] = stack.pop();
+          push(at("stack.pop()"), "Pop the TOP cell of the stack (the last one added): (" + cr + ", " + cc + ").", vars({row: String(cr), col: String(cc)}), [g([cr, cc]), sb()]);
+          const extra = {}, notes = [];
+          DIRS.forEach(([dr, dc]) => {
+            const nr = cr + dr, nc = cc + dc, k2 = nr + "," + nc;
+            if (nr < 0 || nr >= R || nc < 0 || nc >= C) return;
+            if (grid[nr][nc] === 1 && !visited.has(k2)){ visited.add(k2); island[nr][nc] = count - 1; stack.push([nr, nc]); extra[k2] = "isl" + ((count - 1) % 5) + " add"; notes.push("(" + nr + ", " + nc + ")"); }
+          });
+          push(span(at("for row_shift"), at("stack.append")), notes.length ? "Land neighbors we haven't seen: " + notes.join(", ") + ". Mark them and push them onto the stack." : "No new land neighbors. Dead end, so we go back to whatever is left on the stack.", vars({row: String(cr), col: String(cc)}), [g([cr, cc], extra), sb(notes.length ? {last: "new"} : {})]);
+        }
+        push(at("while stack"), "The stack is empty: island #" + count + " is fully explored.", vars(), [g(null), sb()]);
+      } else {
+        push(at("if grid[row][col] == 1"), "Cell (" + r + ", " + c + "): " + (grid[r][c] === 0 ? "water, skip it." : "land, but already marked (part of island #" + (island[r][c] + 1) + "), skip it."), vars({row: String(r), col: String(c)}), [g([r, c])]);
+      }
+    }
+    push(at("return island_count"), "Swept the whole grid. Islands: <b>" + count + "</b> (each in its own color).", vars(), [g(null), RES("return " + count)]);
+    return steps;
+  }
+},
+/* ===== 13. DP stairs ===== */
+{
+  id: "dp-stairs", group: "dp",
+  title: "DP: staircase",
+  sub: "How many ways to climb",
+  what: "Build the big answer out of answers to small ones, and <b>write them down</b> in a table. You can reach step 5 only from step 4 (a 1-step move) or from step 3 (a 2-step move). So the ways to reach 5 = ways(4) + ways(3).",
+  when: ["“how many ways…”", "“minimum / maximum” where each step depends on earlier ones", "brute force is too slow, but the subproblems repeat"],
+  hints: ["how many distinct ways", "number of ways", "minimum cost to reach", "you can take 1 or 2 steps", "return modulo 10^9+7"],
+  how: ["Decide what a cell stores: ways[step] = how many ways there are to reach step.", "Starting values: ways[0] = 1, ways[1] = 1.", "The “where could I have come from” formula: ways[step] = ways[step−1] + ways[step−2].", "Fill the table left to right. The answer is in the last cell."],
+  complexity: "O(n).",
+  pitfall: "“modulo 10^9+7” in the statement almost always means DP with huge numbers: apply % at every step.",
+  legend: [["cur", "computing now"], ["src", "came from"]],
+  code: `def count_ways(steps):
+    if steps <= 1:
+        return 1
+    ways = [0] * (steps + 1)     # ways[step]: number of ways to reach step
+    ways[0] = 1                  # standing at the bottom: 1 way
+    ways[1] = 1                  # to step 1: only a single 1-step
+    for step in range(2, steps + 1):
+        # the last move was 1 step OR 2 steps
+        ways[step] = ways[step - 1] + ways[step - 2]
+    return ways[steps]`,
+  examples: [{label: "steps = 6", args: {n: 6}}],
+  trace({n}, {at, push, steps}){
+    const ways = Array(n + 1).fill(null);
+    const tb = (cur, srcs = []) => A("ways (step number on top)", ways.map(v => v == null ? "·" : v), {cls: Object.assign(Object.fromEntries(srcs.map(s => [s, "src"])), cur != null ? {[cur]: "cur"} : {}), ptr: Object.assign(Object.fromEntries(srcs.map((s, i) => [s, [i === 0 ? "1-step" : "2-step"]])), cur != null ? {[cur]: ["step"]} : {})});
+    const vars = (o) => Object.assign({steps: String(n), ways: py(ways.map(v => v == null ? 0 : v))}, o);
+    push(at("def count_ways"), "A staircase of <b>" + n + "</b> steps. Each move climbs 1 or 2 steps. How many ways are there to reach the top?", {steps: String(n)}, [tb(null)]);
+    push(at("if steps <= 1"), n + " > 1, so we fill the table.", {steps: String(n)}, [tb(null)]);
+    push(at("ways = [0]"), "A table for steps 0…" + n + ". Empty for now.", vars(), [tb(null)]);
+    ways[0] = 1; push(at("ways[0] = 1"), "Step 0 (the bottom): we're already there, so there's one way: do nothing.", vars(), [tb(0)]);
+    ways[1] = 1; push(at("ways[1] = 1"), "Step 1: only a single 1-step move.", vars(), [tb(1)]);
+    for (let s = 2; s <= n; s++){
+      push(at("for step in range"), "Step <b>" + s + "</b>. Where could we have come from? From " + (s - 1) + " or from " + (s - 2) + ".", vars({step: String(s)}), [tb(s, [s - 1, s - 2])]);
+      ways[s] = ways[s - 1] + ways[s - 2];
+      push(at("ways[step] = ways"), "ways[" + s + "] = ways[" + (s - 1) + "] + ways[" + (s - 2) + "] = " + ways[s - 1] + " + " + ways[s - 2] + " = <b>" + ways[s] + "</b>.", vars({step: String(s)}), [tb(s, [s - 1, s - 2])]);
+    }
+    push(at("return ways[steps]"), "The answer is in the last cell: " + ways[n] + " ways.", vars(), [tb(n), RES("return " + ways[n])]);
+    return steps;
+  }
+},
+/* ===== 14. DP grid ===== */
+{
+  id: "dp-grid", group: "dp",
+  title: "DP: coins on a grid",
+  sub: "Best path moving only right or down",
+  what: "The same trick on a grid. You can enter a cell only from <b>above</b> or from the <b>left</b>. So the best result here = the coins in this cell + the better of those two neighbors.",
+  when: ["you can only move right or down", "the most collected or the cheapest path", "the number of paths in a grid"],
+  hints: ["only move right or down", "collect maximum coins", "minimum path sum", "unique paths"],
+  how: ["best[row][col] = the best result on reaching this cell.", "Go row by row: the neighbors above and to the left are already computed.", "Top row: you can only come from the left. Left column: only from above.", "The answer is in the bottom-right corner."],
+  complexity: "O(rows × cols).",
+  pitfall: "If you can move in all 4 directions, it's no longer DP but BFS (or Dijkstra).",
+  legend: [["cur", "computing now"], ["src", "neighbors above and to the left"], ["path", "best path"]],
+  code: `def max_coins(grid):
+    rows, cols = len(grid), len(grid[0])
+    best = [[0] * cols for _ in range(rows)]   # best[row][col]: best total up to here
+    for row in range(rows):
+        for col in range(cols):
+            from_above = best[row - 1][col] if row > 0 else 0
+            from_left = best[row][col - 1] if col > 0 else 0
+            if row == 0 and col == 0:
+                best_before = 0                # the start: nothing before us
+            elif row == 0:
+                best_before = from_left        # top row: only from the left
+            elif col == 0:
+                best_before = from_above       # left column: only from above
+            else:
+                best_before = max(from_above, from_left)
+            best[row][col] = grid[row][col] + best_before
+    return best[rows - 1][cols - 1]`,
+  examples: [{label: "3×4 grid", args: {grid: [[0,3,1,1],[2,0,0,4],[1,5,3,1]]}}],
+  trace({grid}, {at, push, steps}){
+    const R = grid.length, C = grid[0].length, best = grid2(R, C, () => null);
+    const both = (cur, path = null) => {
+      const ps = new Set(path || []);
+      const cls = (r, c) => { const k = r + "," + c; if (ps.has(k)) return "path"; if (cur && r === cur[0] && c === cur[1]) return "cur"; if (cur && ((r === cur[0] - 1 && c === cur[1]) || (r === cur[0] && c === cur[1] - 1))) return "src"; return ""; };
+      return [G("grid (coins in the cell)", grid.map(r => r.map(String)), grid2(R, C, cls)), G("best (best total up to the cell)", grid2(R, C, (r, c) => best[r][c] == null ? "·" : String(best[r][c])), grid2(R, C, (r, c) => best[r][c] == null && !(cur && r === cur[0] && c === cur[1]) ? (cls(r, c) || "empty") : cls(r, c)))];
+    };
+    push(at("def max_coins"), "Going from the top-left corner to the bottom-right one, only right or down. Collect as many coins as possible.", {}, both(null));
+    push(at("best = [[0]"), "A best table of the same size. We'll fill it row by row.", {rows: String(R), cols: String(C)}, both(null));
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++){
+      const fa = r > 0 ? best[r - 1][c] : 0, fl = c > 0 ? best[r][c - 1] : 0;
+      const v = {row: String(r), col: String(c), from_above: String(fa), from_left: String(fl)};
+      push(at("for col in range"), "Cell (" + r + ", " + c + ") holds " + plural(grid[r][c], "coin", "coins") + ".", {row: String(r), col: String(c)}, both([r, c]));
+      let bb, line, note;
+      if (r === 0 && c === 0){ bb = 0; line = at("best_before = 0"); note = "This is the start, nothing collected before us."; }
+      else if (r === 0){ bb = fl; line = at("best_before = from_left"); note = "Top row: nothing above, so the only way in is from the left (" + fl + ")."; }
+      else if (c === 0){ bb = fa; line = at("best_before = from_above"); note = "Left column: the only way in is from above (" + fa + ")."; }
+      else { bb = Math.max(fa, fl); line = at("best_before = max"); note = "Above: " + fa + ", left: " + fl + ". Take the better one: <b>" + bb + "</b>."; }
+      push(line, note, Object.assign(v, {best_before: String(bb)}), both([r, c]));
+      best[r][c] = grid[r][c] + bb;
+      push(at("best[row][col] = grid"), "best = " + grid[r][c] + " (coins here) + " + bb + " = <b>" + best[r][c] + "</b>.", Object.assign(v, {best_before: String(bb)}), both([r, c]));
+    }
+    const path = []; let r = R - 1, c = C - 1; path.push(r + "," + c);
+    while (r > 0 || c > 0){ if (r === 0) c--; else if (c === 0) r--; else if (best[r - 1][c] >= best[r][c - 1]) r--; else c--; path.push(r + "," + c); }
+    push(at("return best[rows - 1]"), "The answer is in the bottom-right corner: <b>" + best[R - 1][C - 1] + "</b>. Green shows the path that gets it.", {}, both(null, path).concat([RES("return " + best[R - 1][C - 1])]));
+    return steps;
+  }
+},
+/* ===== 15. Greedy ===== */
+{
+  id: "greedy", group: "greedy",
+  title: "Greedy: meetings",
+  sub: "Most non-overlapping intervals",
+  what: "At each step take whatever looks best right now, and never revisit the choice. For meetings: always take the one that <b>ends first</b>. That leaves the most time for the rest.",
+  when: ["intervals, schedules, meetings", "“the most non-overlapping”", "“the fewest needed to cover everything”"],
+  hints: ["intervals", "non-overlapping", "meetings / rooms", "schedule", "minimum number of arrows"],
+  how: ["Sort the meetings by end time.", "last_end = when the last chosen meeting ended.", "A meeting starts no earlier than last_end: take it, last_end = its end.", "Otherwise skip it: it overlaps."],
+  complexity: "O(n log n), because of the sort.",
+  pitfall: "Greedy doesn't always work. Here, for example, sorting by START time gives the wrong answer. Test the idea on a small example first.",
+  legend: [["ok", "taken"], ["bad", "overlaps"], ["cur", "looking at"]],
+  code: `def max_meetings(meetings):
+    meetings.sort(key=lambda meeting: meeting[1])   # by end time
+    attended = 0
+    last_end = float('-inf')             # when the last chosen one ends
+    for start, end in meetings:
+        if start >= last_end:            # no overlap?
+            attended += 1                # take it!
+            last_end = end
+    return attended`,
+  examples: [{label: "8 meetings", args: {meetings: [[0,6],[1,4],[3,5],[5,7],[3,9],[8,11],[6,10],[12,16]]}}],
+  trace({meetings}, {at, push, steps}){
+    const max = Math.max(...meetings.map(m => m[1]));
+    let list = meetings.map(m => ({s: m[0], e: m[1], cls: ""}));
+    let attended = 0, last = -Infinity;
+    const tl = () => TL("meetings on a timeline (dashed line = last_end)", list.map(m => ({s: m.s, e: m.e, cls: m.cls})), max, last === -Infinity ? null : last);
+    const vars = (o) => Object.assign({attended: String(attended), last_end: py(last)}, o);
+    push(at("def max_meetings"), "What's the most meetings you can attend without any overlaps?", {meetings: py(meetings.map(m => T(...m)))}, [tl()]);
+    list = list.slice().sort((a, b) => a.e - b.e);
+    push(at("meetings.sort"), "Sort by END time: the ones that end earliest are now on top.", {meetings: py(list.map(m => T(m.s, m.e)))}, [tl()]);
+    push(at("attended = 0"), "No meetings chosen yet.", vars(), [tl()]);
+    push(at("last_end = float"), "last_end = −∞: we're free from the very start.", vars(), [tl()]);
+    list.forEach(m => {
+      m.cls = "cur";
+      push(at("for start, end in"), "Meeting " + py(T(m.s, m.e)) + ".", vars({start: String(m.s), end: String(m.e)}), [tl()]);
+      if (m.s >= last){
+        push(at("if start >= last_end"), "Starts at " + m.s + ", and the last chosen one ended at " + py(last) + ". No overlap.", vars({start: String(m.s), end: String(m.e)}), [tl()]);
+        attended++; m.cls = "ok";
+        push(at("attended += 1"), "Take it! Meetings chosen: " + attended + ".", vars({start: String(m.s), end: String(m.e)}), [tl()]);
+        last = m.e;
+        push(at("last_end = end"), "Now we're busy until " + m.e + ".", vars({start: String(m.s), end: String(m.e)}), [tl()]);
+      } else {
+        m.cls = "bad";
+        push(at("if start >= last_end"), "Starts at " + m.s + ", before the last one ended (" + last + "). It overlaps, so skip it.", vars({start: String(m.s), end: String(m.e)}), [tl()]);
+      }
+    });
+    push(at("return attended"), "The most you can attend: <b>" + attended + "</b> meetings (green).", vars(), [tl(), RES("return " + attended)]);
+    return steps;
+  }
+}
+];
+
+/* ---------- original problem statements ---------- */
+const PROBLEMS = {
+  "subsets": {lc: "LeetCode 78 · Subsets", url: "https://leetcode.com/problems/subsets/",
+    text: "Given an integer array nums of unique elements, return all possible subsets (the power set). The answer must not contain duplicate subsets.",
+    ex: "nums = [1, 2, 3]  →  [[], [1], [2], [3], [1, 2], [1, 3], [2, 3], [1, 2, 3]]", cons: "1 ≤ nums.length ≤ 10"},
+  "permutations": {lc: "Simplified traveling salesman problem", url: null,
+    text: "There are n cities numbered 0 to n − 1. distance[i][j] is the distance from city i to city j. Start at city 0 and visit every city exactly once. Return the minimum total distance.",
+    ex: "4 cities (table in the example)  →  9   (route 0 → 1 → 3 → 2)", cons: "2 ≤ n ≤ 10"},
+  "hashmap": {lc: "LeetCode 1 · Two Sum", url: "https://leetcode.com/problems/two-sum/",
+    text: "Given an array of integers nums and an integer target, return the indices of the two numbers that add up to target. You may not use the same element twice.",
+    ex: "nums = [3, 8, 5, 2, 9], target = 7  →  (2, 3)   because 5 + 2 = 7", cons: "2 ≤ nums.length ≤ 10⁴"},
+  "two-pointers": {lc: "LeetCode 167 · Two Sum II (Input Array Is Sorted)", url: "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
+    text: "Given an array of integers sorted in non-decreasing order, find two numbers that add up to target and return their indices.",
+    ex: "sorted_nums = [1, 3, 4, 6, 8, 11], target = 10  →  (2, 3)   because 4 + 6 = 10", cons: "2 ≤ n ≤ 3·10⁴"},
+  "sliding-window": {lc: "Classic sliding window problem", url: null,
+    text: "Given an array of non-negative integers nums and an integer limit, return the length of the longest contiguous subarray whose sum is at most limit.",
+    ex: "nums = [1, 2, 1, 3, 1, 1], limit = 4  →  3   (subarray [1, 2, 1])", cons: "1 ≤ n ≤ 10⁵,  0 ≤ nums[i] ≤ 10⁴"},
+  "prefix-sums": {lc: "LeetCode 560 · Subarray Sum Equals K", url: "https://leetcode.com/problems/subarray-sum-equals-k/",
+    text: "Given an array of integers nums and an integer target, return the total number of contiguous subarrays whose sum equals target.",
+    ex: "nums = [1, 2, 3, -2, 2], target = 3  →  4   ([1,2], [3], [2,3,-2], [3,-2,2])", cons: "1 ≤ n ≤ 2·10⁴,  −1000 ≤ nums[i] ≤ 1000"},
+  "stack": {lc: "LeetCode 20 · Valid Parentheses", url: "https://leetcode.com/problems/valid-parentheses/",
+    text: "Given a string containing only the characters ( ) [ ] { }, determine if it is valid: every opening bracket is closed by a bracket of the same type, in the correct order.",
+    ex: "\"([]{})\"  →  True        \"([)]\"  →  False", cons: "1 ≤ text.length ≤ 10⁴"},
+  "heap": {lc: "Similar to LeetCode 215 · Kth Largest Element", url: "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+    text: "Given an integer array nums and an integer k, return the k largest elements in descending order.",
+    ex: "nums = [5, 1, 9, 3, 7, 2, 8], k = 3  →  [9, 8, 7]", cons: "1 ≤ k ≤ n ≤ 10⁵"},
+  "quickselect": {lc: "LeetCode 215 · Kth Largest Element in an Array", url: "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+    text: "Given an integer array nums and an integer k, return the kth largest element in the array. Note that it is the kth largest element in sorted order, not the kth distinct element. Can you solve it without sorting?",
+    ex: "nums = [5, 1, 9, 3, 7, 2, 8], k = 3  →  7        nums = [3, 2, 1, 5, 6, 4], k = 2  →  5", cons: "1 ≤ k ≤ n ≤ 10⁵"},
+  "binary-search": {lc: "LeetCode 704 · Binary Search", url: "https://leetcode.com/problems/binary-search/",
+    text: "Given a sorted array of integers and a target, return the index of target, or -1 if it is not present. Your algorithm must run in O(log n) time.",
+    ex: "[2, 5, 8, 12, 16, 23, 38, 56, 72, 91], target = 23  →  5", cons: "1 ≤ n ≤ 10⁴"},
+  "search-answer": {lc: "LeetCode 1011 · Capacity To Ship Packages Within D Days", url: "https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/",
+    text: "Packages must be shipped within days days. The i-th package has weight weights[i]. Each day the ship is loaded with packages in the given order, and the total weight may not exceed its capacity. Return the least capacity that ships everything within days days.",
+    ex: "weights = [3, 2, 2, 4, 1, 4], days = 3  →  6   (days: [3,2] [2,4] [1,4])", cons: "1 ≤ days ≤ n ≤ 5·10⁴,  1 ≤ weights[i] ≤ 500"},
+  "bfs": {lc: "Similar to LeetCode 1091 · Shortest Path in Binary Matrix", url: "https://leetcode.com/problems/shortest-path-in-binary-matrix/",
+    text: "You are given an m × n grid where 0 is an empty cell and 1 is a wall. In one move you can go up, down, left or right. Return the minimum number of moves from the top-left cell to the bottom-right cell, or -1 if it is impossible.",
+    ex: "the 5×5 grid from the example  →  8", cons: "1 ≤ m, n ≤ 100"},
+  "dfs": {lc: "LeetCode 200 · Number of Islands", url: "https://leetcode.com/problems/number-of-islands/",
+    text: "Given an m × n grid of 1s (land) and 0s (water), return the number of islands. An island is a group of land cells connected horizontally or vertically.",
+    ex: "the 4×5 grid from the example  →  4", cons: "1 ≤ m, n ≤ 300"},
+  "dp-stairs": {lc: "LeetCode 70 · Climbing Stairs", url: "https://leetcode.com/problems/climbing-stairs/",
+    text: "You are climbing a staircase. It takes n steps to reach the top. Each time you can climb either 1 or 2 steps. In how many distinct ways can you climb to the top?",
+    ex: "n = 3  →  3   (1+1+1, 1+2, 2+1)        n = 6  →  13", cons: "1 ≤ n ≤ 45"},
+  "dp-grid": {lc: "Similar to LeetCode 64 · Minimum Path Sum", url: "https://leetcode.com/problems/minimum-path-sum/",
+    text: "Each cell of an m × n grid contains some coins. You start at the top-left cell and can only move right or down until you reach the bottom-right cell. Return the maximum number of coins you can collect.",
+    ex: "the 3×4 grid from the example  →  12", cons: "1 ≤ m, n ≤ 200"},
+  "greedy": {lc: "Similar to LeetCode 435 · Non-overlapping Intervals", url: "https://leetcode.com/problems/non-overlapping-intervals/",
+    text: "You are given a list of meetings, each with a start and an end time. You can attend only one meeting at a time; a meeting that starts exactly when another ends does not overlap with it. Return the maximum number of meetings you can attend.",
+    ex: "[(0,6), (1,4), (3,5), (5,7), (3,9), (8,11), (6,10), (12,16)]  →  4", cons: "1 ≤ n ≤ 10⁵",
+    note: "“Meetings” is just a handy story for intervals. In other problems they can be lectures, bookings or segments on a line: the solution is the same."}
+};
+
+/* ---------- static pages ---------- */
+const GROUP_ORDER = ["basics", "brute", "arrays", "ds", "bsearch", "graphs", "dp", "greedy"];
+const STATIC = [
+  {id: "constraints", group: "basics", title: "Constraints → algorithm"},
+  {id: "choose", group: "basics", title: "How to pick a pattern"}
+];
+const N_PRESETS = [10, 20, 100, 500, 1000, 5000, 10000, 100000, 1000000, 1000000000];
+const COMPLEX = [
+  {name: "O(1)", what: "a single operation", L: n => 0},
+  {name: "O(log n)", what: "binary search", L: n => Math.log10(Math.max(1, Math.log2(n)))},
+  {name: "O(n)", what: "one pass", L: n => Math.log10(n)},
+  {name: "O(n log n)", what: "sorting", L: n => Math.log10(n * Math.log2(n))},
+  {name: "O(n²)", what: "all pairs", L: n => 2 * Math.log10(n)},
+  {name: "O(n³)", what: "all triples", L: n => 3 * Math.log10(n)},
+  {name: "O(2ⁿ)", what: "all subsets", L: n => n * Math.log10(2)},
+  {name: "O(n!)", what: "all orders", L: n => { if (n <= 170){ let s = 0; for (let k = 2; k <= n; k++) s += Math.log10(k); return s; } return n * Math.log10(n / Math.E) + 0.5 * Math.log10(2 * Math.PI * n); }}
+];
+const fmtN = n => n >= 1e9 ? "10⁹" : n.toLocaleString("en-US");
+const fmtOps = L => { if (L < 9){ const v = Math.round(Math.pow(10, L)); return v.toLocaleString("en-US"); } return "≈ 10^" + Math.round(L); };
+const fmtTime = L => {
+  const sec = Math.pow(10, L - 7), forever = "longer than the age of the universe";
+  if (!isFinite(sec) || L > 30) return forever;
+  if (sec < 0.001) return "instant";
+  if (sec < 1) return Math.round(sec * 1000) + " ms";
+  if (sec < 120) return sec.toFixed(sec < 10 ? 1 : 0) + " s";
+  if (sec < 7200) return Math.round(sec / 60) + " min";
+  if (sec < 172800) return Math.round(sec / 3600) + " h";
+  if (sec < 3.15e7 * 2) return Math.round(sec / 86400) + " days";
+  if (sec < 4.3e17){ const years = sec / 3.15e7; return (years < 1000 ? Math.round(years) : "≈ " + years.toExponential(0).replace("e+", "·10^")) + " years"; }
+  return forever;
+};
+const verdict = L => { const sec = Math.pow(10, L - 7); return sec <= 1 ? '<span class="pill ok">' + "✓ passes" + '</span>' : sec <= 3 ? '<span class="pill mid">' + "borderline" + '</span>' : '<span class="pill bad">' + "✗ too slow" + '</span>'; };
+
+function renderConstraints(page){
+  let idx = 7;
+  page.innerHTML = `
+  <div class="head"><h1>Constraints → algorithm</h1><p class="sub">Where constraints come from and how they hint at the solution</p></div>
+  <div class="static" style="margin-top:16px">
+    <p>Every problem statement ends with a <b>Constraints</b> section. It gives the largest input your solution will be tested on:</p>
+    <pre class="block">Constraints:
+1 &lt;= n &lt;= 10^5
+-10^9 &lt;= nums[i] &lt;= 10^9</pre>
+    <p>Each test has a time limit, usually 1–2 seconds. Python manages about <b>10 million simple operations per second</b>. Plug the largest n into your solution's complexity and see whether it fits. Drag the slider:</p>
+    <div class="card"><div class="nrow"><label for="nslider"><b>n =</b></label><span class="nval" id="nval"></span><input id="nslider" class="slider" type="range" min="0" max="${N_PRESETS.length - 1}" step="1" value="${idx}"></div></div>
+    <div class="tw"><table class="t" id="ctable"><thead><tr><th>Complexity</th><th>What it is</th><th>Operations</th><th>Time in Python</th><th>Verdict</th></tr></thead><tbody></tbody></table></div>
+    <h2 style="margin:8px 0 0;font-size:19px">Cheat sheet: max n → what you can afford</h2>
+    <div class="tw"><table class="t"><thead><tr><th>Max n</th><th>Allowed</th><th>What it usually means</th></tr></thead><tbody>
+      <tr><td class="num">≤ 10</td><td class="num">O(n!)</td><td>You can try every order. <button class="linkbtn" data-go="permutations">Permutations</button></td></tr>
+      <tr><td class="num">≤ 20</td><td class="num">O(2ⁿ)</td><td>You can try every subset. <button class="linkbtn" data-go="subsets">Subsets</button></td></tr>
+      <tr><td class="num">≤ 500</td><td class="num">O(n³)</td><td>A triple loop is fine</td></tr>
+      <tr><td class="num">≤ 5,000</td><td class="num">O(n²)</td><td>A double loop (all pairs) is fine</td></tr>
+      <tr><td class="num">≤ 10⁵ – 10⁶</td><td class="num">O(n log n), O(n)</td><td>Sorting, <button class="linkbtn" data-go="hashmap">hash map</button>, <button class="linkbtn" data-go="sliding-window">window</button>, <button class="linkbtn" data-go="heap">heap</button>, <button class="linkbtn" data-go="bfs">BFS</button></td></tr>
+      <tr><td class="num">≤ 10⁹ and up</td><td class="num">O(log n)</td><td><button class="linkbtn" data-go="binary-search">Binary search</button> or a formula</td></tr>
+    </tbody></table></div>
+    <p><b>Example:</b> n ≤ 10⁵ with a double loop gives 10¹⁰ operations, which is about 1000 seconds. So the author expects O(n) or O(n log n). With n ≤ 1000, a double loop gives 10⁶ operations and runs instantly, so don't overcomplicate it.</p>
+  </div>`;
+  const slider = page.querySelector("#nslider"), body = page.querySelector("#ctable tbody"), nval = page.querySelector("#nval");
+  const draw = () => { const n = N_PRESETS[+slider.value]; nval.textContent = fmtN(n);
+    body.innerHTML = COMPLEX.map(c => { const L = c.L(n); return `<tr><td class="num"><b>${c.name}</b></td><td>${c.what}</td><td class="num">${fmtOps(L)}</td><td class="num">${fmtTime(L)}</td><td>${verdict(L)}</td></tr>`; }).join(""); };
+  slider.addEventListener("input", draw); draw();
+}
+function renderChoose(page){
+  const rows = [
+    ["tiny n (≤ 10–20)", "subsets", "Brute force: subsets / permutations"],
+    ["“is there a pair”, “how many times does it appear”", "hashmap", "Hash map"],
+    ["sorted + a pair", "two-pointers", "Two pointers"],
+    ["contiguous subarray + longest / shortest", "sliding-window", "Sliding window"],
+    ["count subarrays with sum K", "prefix-sums", "Prefix sums"],
+    ["brackets, nesting, “undo the last one”", "stack", "Stack"],
+    ["find something in a sorted array", "binary-search", "Binary search"],
+    ["“the smallest possible…”, a huge range", "search-answer", "Binary search on the answer"],
+    ["top K, “always the cheapest”", "heap", "Heap"],
+    ["kth largest, median, “without sorting”", "quickselect", "Quickselect"],
+    ["fewest steps in a grid or graph", "bfs", "BFS"],
+    ["islands, regions, “are they connected”", "dfs", "DFS"],
+    ["“how many ways”, only right or down", "dp-stairs", "DP"],
+    ["intervals, schedules", "greedy", "Greedy, sort by end"]
+  ];
+  page.innerHTML = `
+  <div class="head"><h1>How to pick a pattern</h1><p class="sub">A routine for every problem</p></div>
+  <div class="static" style="margin-top:16px">
+    <div class="card"><ol style="margin:0">
+      <li><b>Check the Constraints.</b> They tell you which complexity is allowed. <button class="linkbtn" data-go="constraints">How to do it</button></li>
+      <li><b>Find the keywords in the statement</b> (see the table below) and open that pattern.</li>
+      <li><b>Stuck?</b> Write a slow but correct solution: it often passes some of the tests and earns points.</li>
+    </ol></div>
+    <div class="tw"><table class="t"><thead><tr><th>In the statement</th><th>Pattern</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td>${r[0]}</td><td><button class="linkbtn" data-go="${r[1]}">${r[2]}</button></td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="hint-line">In every pattern: <span class="kbd">←</span> <span class="kbd">→</span> step back and forward, <span class="kbd">space</span> autoplay.</p>
+  </div>`;
+}
+
+/* ---------- renderers ---------- */
+function hlLine(line){
+  let code = line, comment = ""; const k = line.indexOf("#");
+  if (k >= 0){ code = line.slice(0, k); comment = line.slice(k); }
+  let h = esc(code)
+    .replace(/('[^']*')/g, "\u0001$1\u0002")
+    .replace(/\b(def|for|in|if|else|elif|while|return|and|or|not|import|from|lambda|None|True|False)\b/g, "\u0003$1\u0004")
+    .replace(/\b(\d+)\b/g, "\u0005$1\u0006");
+  h = h.replace(/\u0001/g, '<span class="s">').replace(/\u0003/g, '<span class="k">').replace(/\u0005/g, '<span class="n">').replace(/[\u0002\u0004\u0006]/g, "</span>");
+  return h + (comment ? '<span class="c">' + esc(comment) + "</span>" : "");
+}
+function renderBlock(b){
+  const lab = b.label ? `<div class="vlabel">${esc(b.label)}</div>` : "";
+  if (b.type === "array"){
+    const cells = b.items.map((v, i) => `<div class="cell">${b.noIdx ? "" : `<div class="idx">${i}</div>`}<div class="box ${(b.cls && b.cls[i]) || ""}">${esc(v)}</div><div class="ptr">${((b.ptr && b.ptr[i]) || []).map(esc).join("<br>")}</div></div>`).join("");
+    return `<div class="vblock">${lab}<div class="arr">${cells}</div></div>`;
+  }
+  if (b.type === "dict"){
+    const hi = b.hi || {};
+    let inner = b.entries.map(([k, v]) => `<span class="pair ${hi[k] || ""}">${esc(k)}<span class="arrow">→</span>${esc(v)}</span>`).join("");
+    if (b.ghost != null) inner += `<span class="pair ghost">${esc(b.ghost)} ${esc(ui("notInDict"))}</span>`;
+    if (!b.entries.length && b.ghost == null) inner = `<span class="empty">${esc(ui("emptyDict"))}</span>`;
+    return `<div class="vblock">${lab}<div class="dict">${inner}</div></div>`;
+  }
+  if (b.type === "seq"){
+    if (!b.items.length) return `<div class="vblock">${lab}<span class="empty">${esc(b.empty || ui("empty"))}</span></div>`;
+    const items = b.items.map((v, i) => `<span class="item ${b.cls || (b.last && i === b.items.length - 1 ? b.last : "")}">${esc(v)}</span>`).join("");
+    const ends = b.ends ? [`<span class="end">${esc(b.ends[0])}</span>`, `<span class="end">${esc(b.ends[1])}</span>`] : ["", ""];
+    return `<div class="vblock">${lab}<div class="seq">${ends[0]}${items}${ends[1]}</div></div>`;
+  }
+  if (b.type === "grid"){
+    const R = b.cells.length, C = b.cells[0].length;
+    let html = `<div class="grid" style="grid-template-columns:${b.rowLabels ? "22px " : ""}repeat(${C},38px)">`;
+    if (b.colLabels){ html += (b.rowLabels ? "<span></span>" : "") + b.colLabels.map(l => `<span class="idx" style="text-align:center;font-size:11px;color:var(--muted);font-family:var(--font-mono)">${esc(l)}</span>`).join(""); }
+    for (let r = 0; r < R; r++){
+      if (b.rowLabels) html += `<span style="display:flex;align-items:center;justify-content:flex-end;padding-right:4px;font-size:11px;color:var(--muted);font-family:var(--font-mono)">${esc(b.rowLabels[r])}</span>`;
+      for (let c = 0; c < C; c++) html += `<div class="gcell ${b.cls[r][c] || ""}">${esc(b.cells[r][c])}</div>`;
+    }
+    return `<div class="vblock">${lab}${html}</div></div>`;
+  }
+  if (b.type === "rows") return `<div class="vblock">${lab}<div class="rows">${b.items.map(it => `<div class="row ${it.cls || ""}">${esc(it.text)}</div>`).join("")}</div></div>`;
+  if (b.type === "result") return `<div class="result ${b.bad ? "bad" : ""}">${esc(b.text)}</div>`;
+  if (b.type === "timeline"){
+    const pct = x => (x / b.max * 100) + "%";
+    let html = `<div class="tl">`;
+    b.items.forEach(it => { html += `<div class="tlrow"><div class="tlbar ${it.cls || ""}" style="left:${pct(it.s)};width:${pct(it.e - it.s)}">${it.s}–${it.e}</div>${b.marker != null ? `<div class="tlmark" style="left:${pct(b.marker)}"></div>` : ""}</div>`; });
+    html += `<div class="tlaxis">`; for (let t = 0; t <= b.max; t += 2) html += `<span style="left:${pct(t)}">${t}</span>`; html += `</div></div>`;
+    return `<div class="vblock">${lab}${html}</div>`;
+  }
+  if (b.type === "tree"){
+    if (!b.items.length) return `<div class="vblock">${lab}<span class="empty">${esc(ui("heapEmpty"))}</span></div>`;
+    let html = `<div class="tree">`, start = 0, size = 1;
+    while (start < b.items.length){
+      html += `<div class="tlevel">`;
+      for (let i = start; i < Math.min(start + size, b.items.length); i++){
+        const cls = i === b.bad ? "bad" : i === b.cur ? "cur" : i === 0 ? "top" : "";
+        html += `<div class="tnode ${cls}">${esc(b.items[i])}</div>`;
+      }
+      html += `</div>`; start += size; size *= 2;
+    }
+    html += `</div><div class="vlabel" style="margin-top:8px">${esc(ui("asList"))}${esc(py(b.items))}</div>`;
+    return `<div class="vblock">${lab}${html}</div>`;
+  }
+  return "";
+}
+const LEGEND_SWATCH = {
+  ok: "background:var(--ok-soft);border-color:var(--ok)", cur: "background:var(--hl);border-color:#e0a400", dim: "opacity:.35",
+  bad: "background:var(--bad-soft);border-color:var(--bad)", win: "background:var(--accent-soft);border-color:var(--accent)",
+  src: "background:var(--accent-soft);border-color:var(--accent);border-style:dashed", top: "background:var(--accent-soft);border-color:var(--accent)",
+  queued: "border-color:var(--accent);border-style:dashed", seen: "background:var(--accent-soft);border-color:var(--accent)",
+  wall: "background:var(--wall);border-color:var(--wall)", path: "background:var(--ok-soft);border-color:var(--ok)",
+  land: "background:var(--land)", water: "background:var(--water)", isl0: "background:rgba(44,86,201,.3);border-color:#2c56c9",
+  d0: "background:rgba(44,86,201,.18);border-color:#2c56c9", d2: "background:rgba(200,120,20,.2);border-color:#c87814"
+};
+
+/* ---------- stepper page ---------- */
+let timer = null;
+function stopPlay(){ if (timer){ clearInterval(timer); timer = null; } const b = document.getElementById("play"); if (b) b.textContent = ui("play"); }
+function renderProblem(pr){
+  if (!pr) return "";
+  return `<section class="problem" aria-label="${esc(ui("problem"))}">
+    <div class="ptop"><h2>${esc(ui("problem"))}</h2><span class="src">${pr.url ? `<a href="${pr.url}" target="_blank" rel="noopener">${esc(pr.lc)}</a>` : esc(pr.lc)}</span></div>
+    <p class="stmt">${esc(pr.text)}</p>
+    <div class="ex"><span class="tag">${esc(ui("example"))}</span>${esc(pr.ex)}</div>
+    <div class="cons"><span class="tag">Constraints</span>${esc(pr.cons)}</div>
+    ${pr.note ? `<p class="pnote">${esc(pr.note)}</p>` : ""}
+  </section>`;
+}
+function renderPattern(page, p){
+  page.innerHTML = `
+  <div class="head"><h1>${esc(p.title)}</h1><p class="sub">${esc(p.sub)}</p></div>
+  ${renderProblem(PROBLEMS[p.id])}
+  <div class="what"><b>${esc(ui("idea"))}</b> ${p.what}</div>
+  <section class="work">
+    <aside class="info">
+      <div class="card"><h3>${esc(ui("when"))}</h3><ul>${p.when.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="card"><h3>${esc(ui("hints"))}</h3><div class="chips">${p.hints.map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div></div>
+      <div class="card"><h3>${esc(ui("how"))}</h3><ol>${p.how.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>
+      <div class="card"><h3>${esc(ui("complexity"))}</h3><div>${esc(p.complexity)}</div></div>
+      <div class="card warn"><h3>${esc(ui("pitfall"))}</h3><div>${esc(p.pitfall)}</div></div>
+    </aside>
+    <div class="stage">
+      <div class="examples"><span class="lbl">${esc(ui("exampleLbl"))}</span>${p.examples.map((e, i) => `<button class="exbtn${i === 0 ? " on" : ""}" data-ex="${i}">${esc(e.label)}</button>`).join("")}</div>
+      <div class="note" id="note" aria-live="polite"></div>
+      <div class="controls">
+        <button class="cbtn" id="first" title="${esc(ui("first"))}" aria-label="${esc(ui("first"))}">⏮</button>
+        <button class="cbtn" id="prev">${esc(ui("prev"))}</button>
+        <button class="cbtn primary" id="next">${esc(ui("next"))}</button>
+        <button class="cbtn" id="play">${esc(ui("play"))}</button>
+        <select class="speed" id="speed" aria-label="${esc(ui("speed"))}"><option value="1600">${esc(ui("slow"))}</option><option value="900" selected>${esc(ui("normal"))}</option><option value="400">${esc(ui("fast"))}</option></select>
+        <input class="slider" id="scrub" type="range" min="0" value="0" aria-label="${esc(ui("step"))}">
+        <span class="counter" id="counter"></span>
+      </div>
+      <div class="panes">
+        <div class="code" id="code"></div>
+        <div class="viz"><div id="blocks" class="viz"></div><div class="vars"><div class="vlabel">${esc(ui("vars"))}</div><table id="vars"></table></div>
+          <div class="legend">${(p.legend || []).map(([c, text]) => `<span><i style="${LEGEND_SWATCH[c] || ""}"></i>${esc(text)}</span>`).join("")}</div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+  const codeEl = page.querySelector("#code");
+  codeEl.innerHTML = p.code.split("\n").map((l, i) => `<div class="ln" data-i="${i}"><span class="no">${i + 1}</span><span class="tx">${hlLine(l) || " "}</span></div>`).join("");
+  const lnEls = [...codeEl.children];
+  let steps = [], cur = 0;
+  const load = (exIdx) => { stopPlay(); steps = p.trace(p.examples[exIdx].args, mk(p.lines)); cur = 0; page.querySelector("#scrub").max = steps.length - 1; show(); };
+  const show = () => {
+    const st = steps[cur], prev = steps[cur - 1];
+    page.querySelector("#note").innerHTML = st.note;
+    lnEls.forEach(el => el.classList.remove("on"));
+    st.lines.forEach(i => lnEls[i] && lnEls[i].classList.add("on"));
+    const first = lnEls[st.lines[0]];
+    if (first){ const top = first.offsetTop, h = codeEl.clientHeight; if (top < codeEl.scrollTop + 20 || top > codeEl.scrollTop + h - 40) codeEl.scrollTop = Math.max(0, top - h / 3); }
+    page.querySelector("#blocks").innerHTML = st.viz.map(renderBlock).join("");
+    const pv = prev ? prev.vars : {};
+    const keys = Object.keys(st.vars);
+    page.querySelector("#vars").innerHTML = keys.length ? keys.map(k => `<tr class="${prev && pv[k] !== st.vars[k] ? "chg" : ""}"><td>${esc(k)}</td><td>${esc(st.vars[k])}</td></tr>`).join("") : `<tr><td colspan="2" class="empty">—</td></tr>`;
+    page.querySelector("#counter").textContent = ui("counter")(cur + 1, steps.length);
+    page.querySelector("#scrub").value = cur;
+    page.querySelector("#prev").disabled = cur === 0; page.querySelector("#first").disabled = cur === 0;
+    page.querySelector("#next").disabled = cur === steps.length - 1;
+  };
+  const go = (i) => { cur = Math.max(0, Math.min(steps.length - 1, i)); show(); if (cur === steps.length - 1) stopPlay(); };
+  page.querySelector("#next").onclick = () => go(cur + 1);
+  page.querySelector("#prev").onclick = () => { stopPlay(); go(cur - 1); };
+  page.querySelector("#first").onclick = () => { stopPlay(); go(0); };
+  page.querySelector("#scrub").oninput = (e) => { stopPlay(); go(+e.target.value); };
+  const togglePlay = () => { if (timer){ stopPlay(); return; } if (cur === steps.length - 1) go(0); const b = page.querySelector("#play"); b.textContent = ui("pause"); timer = setInterval(() => go(cur + 1), +page.querySelector("#speed").value); };
+  page.querySelector("#play").onclick = togglePlay;
+  page.querySelector("#speed").onchange = () => { if (timer){ stopPlay(); togglePlay(); } };
+  page.querySelectorAll(".exbtn").forEach(b => b.onclick = () => { page.querySelectorAll(".exbtn").forEach(x => x.classList.remove("on")); b.classList.add("on"); load(+b.dataset.ex); });
+  page._keys = (e) => {
+    if (e.target.closest("input,select,textarea")) return;
+    if (e.key === "ArrowRight"){ e.preventDefault(); go(cur + 1); }
+    else if (e.key === "ArrowLeft"){ e.preventDefault(); stopPlay(); go(cur - 1); }
+    else if (e.key === " " && !e.target.closest("button")){ e.preventDefault(); togglePlay(); }
+  };
+  load(0);
+}
+
+// ---------- nav & routing ----------
+PATTERNS.forEach(p => { p.lines = p.code.split("\n"); });
+const ALL = STATIC.concat(PATTERNS);
+function buildNav(){
+  const side = document.getElementById("side"), mnav = document.getElementById("mnav");
+  let html = `<div class="brand">${esc(ui("brand"))}</div><div class="brand-sub">${esc(ui("brandSub"))}</div>`, opts = "";
+  GROUP_ORDER.forEach(g => {
+    const items = ALL.filter(x => x.group === g); if (!items.length) return;
+    html += `<div class="navgroup">${esc(GROUPS[g])}</div>` + items.map(x => `<button class="navlink" data-go="${x.id}">${esc(x.title)}</button>`).join("");
+    opts += `<optgroup label="${esc(GROUPS[g])}">` + items.map(x => `<option value="${x.id}">${esc(x.title)}</option>`).join("") + `</optgroup>`;
+  });
+  side.innerHTML = html; mnav.innerHTML = opts;
+  mnav.onchange = () => { location.hash = mnav.value; };
+}
+let keyHandler = null;
+function route(){
+  stopPlay();
+  const id = (location.hash || "").slice(1) || "constraints";
+  const item = ALL.find(x => x.id === id) || ALL[0];
+  const page = document.getElementById("page");
+  if (keyHandler){ document.removeEventListener("keydown", keyHandler); keyHandler = null; }
+  if (item.id === "constraints") renderConstraints(page);
+  else if (item.id === "choose") renderChoose(page);
+  else { renderPattern(page, item); keyHandler = page._keys; document.addEventListener("keydown", keyHandler); }
+  document.querySelectorAll(".navlink").forEach(b => b.classList.toggle("on", b.dataset.go === item.id));
+  document.getElementById("mnav").value = item.id;
+  window.scrollTo(0, 0);
+}
+document.addEventListener("click", (e) => { const t = e.target.closest("[data-go]"); if (t){ location.hash = t.dataset.go; } });
+if (typeof window !== "undefined" && typeof document !== "undefined" && document.getElementById("page")){
+  buildNav(); window.addEventListener("hashchange", route); route();
+}
+</script>
+</body>
+</html>
