@@ -26,6 +26,8 @@ It's a single `index.html` file with no build step and no dependencies. Open it 
 
 Every pattern page has the problem statement, the core idea in plain words, when to use it, keywords to watch for, its complexity, and the mistake people make most often with it.
 
+The solution comes in three views you can switch between: the Python code, the same code explained line by line in plain words, and a brute-force version with its own step-by-step run. The brute-force view shows why the slow approach is slow, for example by counting how many pairs or recursive calls it has to check. The complexity card puts the optimal and brute-force Big O side by side.
+
 ![The prefix sums walkthrough: the Python solution with the current line highlighted, next to the array, the prefix_count map and the variables at that step](docs/screenshot-prefix-sums.png)
 
 ## Controls

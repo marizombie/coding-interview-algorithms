@@ -191,6 +191,22 @@ main{padding:22px 26px 40px;min-width:0}
 .problem .ex,.problem .cons{font-family:var(--font-mono);font-size:13px;background:var(--bg);border-radius:7px;padding:6px 10px;overflow-x:auto;white-space:pre}
 .problem .tag{font-family:var(--font-body);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-right:8px}
 .problem .pnote{font-size:14px;color:var(--muted);margin:0}
+/* solution modes: Python / in words / brute force */
+.modes{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.modes .lbl{color:var(--muted);font-size:13px;margin-right:2px}
+.mbtn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:500}
+.mbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.brutecard{background:var(--panel);border:1px solid var(--line);border-left:4px solid #c87814;border-radius:10px;padding:10px 14px;max-width:95ch}
+.brutecard[hidden]{display:none}
+.brutecard .bcx{margin-top:6px;font-family:var(--font-mono);font-size:13px;color:var(--muted)}
+.legend[hidden]{display:none}
+.code.wordsmode .ln{white-space:normal;font-family:var(--font-body);font-size:14.5px;line-height:1.5;padding-top:3px;padding-bottom:3px}
+.code.wordsmode .ln .tx{flex:1}
+.bigo{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:baseline;margin-bottom:6px}
+.bigo span{font-size:12.5px;color:var(--muted)}
+.bigo b{font-family:var(--font-mono);font-size:15px;color:var(--ok)}
+.bigo b.slow{color:var(--bad)}
+.bigo.inline{display:flex;flex-wrap:wrap;gap:4px 10px;margin-bottom:6px}
 /* static pages */
 .static{max-width:1000px;display:flex;flex-direction:column;gap:16px}
 .static p{margin:0;max-width:75ch}
@@ -251,7 +267,9 @@ const UI = {
     exampleLbl: "Example:", first: "To start", prev: "◀ Back", next: "Next ▶", play: "▶ Auto", pause: "⏸ Pause",
     speed: "Speed", slow: "slow", normal: "normal", fast: "fast", step: "Step",
     vars: "variables (yellow = changed on this step)", counter: (i, n) => "Step " + i + " / " + n,
-    notInDict: "✗ not in the dict", emptyDict: "empty {}", empty: "empty", heapEmpty: "the heap is empty", asList: "as a list: "
+    notInDict: "✗ not in the dict", emptyDict: "empty {}", empty: "empty", heapEmpty: "the heap is empty", asList: "as a list: ",
+    modeAria: "Solution view", modeLbl: "Show:", modeWords: "In words", modeBrute: "Brute force",
+    optimal: "Optimal", bruteLbl: "Brute force", noBrute: "No separate brute force.", noBruteTail: "The usual solution is shown below.", bruteSlow: "A simple but slow solution."
   };
 const ui = k => UI[k];
 const GROUPS = {
@@ -1359,6 +1377,663 @@ const PROBLEMS = {
     note: "“Meetings” is just a handy story for intervals. In other problems they can be lectures, bookings or segments on a line: the solution is the same."}
 };
 
+/* ---------- mode 2: the code in words (one entry per code line) ---------- */
+const WORDS = {
+  "subsets": [
+    "The function takes a list of numbers and returns all its subsets.",
+    "Create an empty list for finished subsets.",
+    "Create an empty subset that we will build up.",
+    "",
+    "Helper: decides what to do with element number index (and all after it).",
+    "If we have decided about every element…",
+    "…save a copy of the subset we built…",
+    "…and go back.",
+    "Option 1: put the current element into the subset.",
+    "Decide about the next element.",
+    "Back again: take the element out (undo the choice).",
+    "Option 2: skip the element and decide about the next one.",
+    "",
+    "Start with the first element.",
+    "Return all collected subsets."
+  ],
+  "permutations": [
+    "Import a ready-made function that produces every ordering.",
+    "",
+    "The function takes a table of distances between cities.",
+    "Count the cities.",
+    "Best length so far is infinity: any route will be shorter.",
+    "Go through every ordering of the cities except the start city 0.",
+    "Put city 0 at the start of the route.",
+    "Add up the distances between neighbouring cities on the route…",
+    "…for every leg of the route.",
+    "If this route is shorter than the record, remember its length.",
+    "Return the shortest length."
+  ],
+  "hashmap": [
+    "The function takes the numbers and the target sum.",
+    "Create an empty notebook: number → where we saw it.",
+    "Go through the numbers one by one, with each position.",
+    "Work out which number would pair with the current one.",
+    "If we have already seen that number…",
+    "…return both positions: we found the answer.",
+    "Otherwise write the current number into the notebook.",
+    "No pair exists — return None."
+  ],
+  "two-pointers": [
+    "The function takes a sorted list and the target sum.",
+    "Put the left finger on the first (smallest) number.",
+    "Put the right finger on the last (largest) number.",
+    "Repeat while the fingers haven't met.",
+    "Add the two numbers under the fingers.",
+    "If the sum equals the target…",
+    "…return the finger positions.",
+    "If the sum is too small…",
+    "…move the left finger right, to a bigger number.",
+    "Otherwise the sum is too big…",
+    "…move the right finger left, to a smaller number.",
+    "The fingers met — no pair exists."
+  ],
+  "sliding-window": [
+    "The function takes the numbers and the sum limit.",
+    "The window's left edge starts at the beginning.",
+    "The sum inside the window is 0.",
+    "Best length so far is 0.",
+    "The right edge moves through the numbers one by one.",
+    "Add the new number to the window.",
+    "While the window's sum is over the limit…",
+    "…remove the leftmost number from the sum…",
+    "…and move the left edge right.",
+    "Compute the window's length.",
+    "If it beats the record, remember it.",
+    "Return the longest length."
+  ],
+  "prefix-sums": [
+    "The function takes the numbers and the target subarray sum.",
+    "Notebook: \"running sum 0 has appeared once\" (before the array starts).",
+    "The running sum starts at 0.",
+    "Subarrays found: 0.",
+    "Go through the numbers one by one.",
+    "Add the number to the running sum.",
+    "Work out which earlier running sum would make the stretch up to here equal target.",
+    "Add how many times that earlier sum has appeared.",
+    "Record the current running sum in the notebook (+1).",
+    "Return the number of subarrays."
+  ],
+  "stack": [
+    "The function takes a string of brackets.",
+    "A table: for each closing bracket, its opening bracket.",
+    "The stack is empty.",
+    "Go through the characters one by one.",
+    "If it's an opening bracket…",
+    "…put it on top of the stack.",
+    "Otherwise it's a closing bracket.",
+    "If the stack is empty or the top isn't its partner…",
+    "…the string is invalid.",
+    "Partner found — remove it from the stack.",
+    "Valid only if every opened bracket got closed (stack is empty)."
+  ],
+  "heap": [
+    "Import the heap module.",
+    "",
+    "The function takes the numbers and k.",
+    "The heap is empty. Its top always holds the smallest number.",
+    "Go through the numbers one by one.",
+    "Put the number into the heap.",
+    "If the heap now has more than k numbers…",
+    "…throw out the smallest.",
+    "The heap holds the k largest — return them largest first."
+  ],
+  "quickselect": [
+    "The function takes the numbers and k.",
+    "Work out where the answer would sit in the sorted array.",
+    "Search the whole array for now.",
+    "Repeat rounds until we find it.",
+    "Pick the pivot — the last number in the range.",
+    "The \"smaller than pivot\" zone ends at the start of the range.",
+    "Go through the range (except the pivot itself).",
+    "If the number is smaller than the pivot…",
+    "…move it into the \"smaller\" zone…",
+    "…and grow that zone by one.",
+    "Put the pivot right after the \"smaller\" zone: that's its sorted position.",
+    "If the pivot landed on the target position…",
+    "…it is the answer.",
+    "If the target position is to the right…",
+    "…keep searching only to the right of the pivot.",
+    "Otherwise the target is to the left…",
+    "…search only to the left of the pivot."
+  ],
+  "binary-search": [
+    "The function takes a sorted list and the number to find.",
+    "The left edge of the search is the first position.",
+    "The right edge is the last position.",
+    "While at least one element is left between the edges…",
+    "…look at the middle element.",
+    "If it's the number we want…",
+    "…return its position.",
+    "If the middle number is too small…",
+    "…the target is to the right: move the left edge past the middle.",
+    "Otherwise the middle number is too big…",
+    "…the target is to the left: move the right edge before the middle.",
+    "The edges crossed — the number isn't there."
+  ],
+  "search-answer": [
+    "The function takes package weights and the number of days.",
+    "Helper: is this capacity enough to finish in time?",
+    "Start day one with an empty truck.",
+    "Take the packages in order.",
+    "If the package doesn't fit in today's load…",
+    "…start a new day…",
+    "…with an empty truck.",
+    "Load the package.",
+    "It's enough if we used no more days than allowed.",
+    "",
+    "Capacity can't be less than the heaviest package.",
+    "More than the total weight is never needed: everything ships in one day.",
+    "While more than one candidate is left…",
+    "…try the capacity in the middle.",
+    "If it's enough…",
+    "…the answer is at most this: right edge = middle.",
+    "Otherwise it's not enough…",
+    "…the answer is bigger: move the left edge past the middle.",
+    "One candidate is left — that's the minimum capacity."
+  ],
+  "bfs": [
+    "Import a queue (deque).",
+    "",
+    "The function takes a grid: 0 is free, 1 is a wall.",
+    "Remember the grid's size.",
+    "Put the start in the queue: top-left corner, 0 steps.",
+    "Mark the start as visited.",
+    "Four directions: down, up, right, left.",
+    "While the queue isn't empty…",
+    "…take the cell that has waited the longest.",
+    "If it's the bottom-right corner…",
+    "…return its step count: that's the minimum.",
+    "Try each of the four directions.",
+    "Compute the neighbouring cell.",
+    "Check the neighbour is inside the grid.",
+    "If the neighbour is inside and not a wall…",
+    "…and not visited yet…",
+    "…mark it visited…",
+    "…and add it to the back of the queue with one more step.",
+    "The queue ran out without reaching the goal: no path."
+  ],
+  "dfs": [
+    "The function takes a grid: 1 is land, 0 is water.",
+    "Remember the grid's size.",
+    "No cells visited yet.",
+    "Four directions.",
+    "",
+    "Helper: walk the whole island starting from this cell.",
+    "Put the start cell on the stack.",
+    "Mark it visited.",
+    "While the stack isn't empty…",
+    "…take the top cell (the most recently added).",
+    "Try each of the four directions.",
+    "Compute the neighbouring cell.",
+    "Check the neighbour is inside the grid.",
+    "If the neighbour is inside and is land…",
+    "…that we haven't seen yet…",
+    "…mark it…",
+    "…and push it so we visit its neighbours later.",
+    "",
+    "Island count starts at 0.",
+    "Go through every row…",
+    "…and every column.",
+    "If the cell is land we haven't seen yet…",
+    "…it's a new island: +1.",
+    "Walk and mark that whole island.",
+    "Return the number of islands."
+  ],
+  "dp-stairs": [
+    "The function takes the number of steps.",
+    "If there are 0 or 1 steps…",
+    "…there is only one way.",
+    "Make a table with one cell per step.",
+    "Step 0 (the bottom): 1 way — don't move.",
+    "Step 1: 1 way — one single step.",
+    "Go through steps 2 up to the top.",
+    "We reach this step either from the previous one or from two below.",
+    "Ways = ways to the previous step + ways to the one two below.",
+    "The answer is in the top step's cell."
+  ],
+  "dp-grid": [
+    "The function takes a grid of coins.",
+    "Remember the grid's size.",
+    "Make a table best of the same size.",
+    "Go through the rows top to bottom…",
+    "…and the cells left to right.",
+    "How much the best path from above brings (if there is a cell).",
+    "How much the best path from the left brings.",
+    "If this is the start cell…",
+    "…nothing was collected before it.",
+    "If it's the top row…",
+    "…we can only come from the left.",
+    "If it's the left column…",
+    "…we can only come from above.",
+    "Otherwise both are possible…",
+    "…take the better one.",
+    "Best here = coins in this cell + best before it.",
+    "The answer is in the bottom-right cell."
+  ],
+  "greedy": [
+    "The function takes a list of meetings (start, end).",
+    "Sort the meetings: the ones that end earliest come first.",
+    "Meetings chosen: 0.",
+    "The last chosen meeting ended \"never\" — we're free.",
+    "Go through the meetings in order.",
+    "If the meeting starts no earlier than the last chosen one ends…",
+    "…take it.",
+    "We're now busy until it ends.",
+    "Return how many meetings we chose."
+  ]
+};
+
+/* ---------- mode 3: brute force ---------- */
+function tracePairs(arrName){
+  return function({nums, target}, {at, span, push, steps}){
+    let checks = 0;
+    const K = "pairs checked";
+    const arr = (a, b, found) => A(arrName, nums, {cls: a == null ? {} : Object.assign({[a]: found ? "ok" : "cur"}, b != null ? {[b]: found ? "ok" : "src"} : {}), ptr: a == null ? {} : Object.assign({[a]: ["first"]}, b != null ? {[b]: ["second"]} : {})});
+    push(at("def "), "Brute force: check <b>every pair</b> of numbers until one adds up to " + target + ".", {target: String(target)}, [arr(null)]);
+    for (let a = 0; a < nums.length; a++){
+      push(at("for first"), "first = " + a + (" (the number " + nums[a] + "). Add it to every number to its right."), {first: String(a), [K]: String(checks)}, [arr(a)]);
+      for (let b = a + 1; b < nums.length; b++){
+        checks++;
+        const s = nums[a] + nums[b];
+        if (s === target){
+          push(span(at("for second"), at("if " + arrName + "[first]")), nums[a] + " + " + nums[b] + " = " + s + ". Found it!", {first: String(a), second: String(b), [K]: String(checks)}, [arr(a, b, true)]);
+          push(at("return (first, second)"), "Answer (" + a + ", " + b + "). We had to check " + plural(checks, "pair", "pairs") + ".", {[K]: String(checks)}, [arr(a, b, true), RES("return (" + a + ", " + b + ")")]);
+          return steps;
+        }
+        push(span(at("for second"), at("if " + arrName + "[first]")), nums[a] + " + " + nums[b] + " = " + s + " ≠ " + target + ".", {first: String(a), second: String(b), [K]: String(checks)}, [arr(a, b)]);
+      }
+    }
+    push(at("return None"), "Checked all " + checks + " pairs, and none of them works.", {[K]: String(checks)}, [arr(null), RES("return None", true)]);
+    return steps;
+  };
+}
+function traceAllSubarrays(kind){
+  return function(args, {at, push, steps}){
+    const nums = args.nums, goal = kind === "window" ? args.limit : args.target;
+    let best = 0, result = 0, checks = 0, adds = 0;
+    const arr = (s, e, good) => A("nums", nums, {cls: Object.fromEntries(nums.map((_, i) => [i, s != null && i >= s && i <= e ? (good ? "ok" : "win") : ""])), ptr: s == null ? {} : (s === e ? {[s]: ["start", "end"]} : {[s]: ["start"], [e]: ["end"]})});
+    const vars = (o) => Object.assign(kind === "window" ? {best_length: String(best)} : {result: String(result)}, {["subarrays checked"]: String(checks), ["additions"]: String(adds)}, o);
+    push(at("def "), "Brute force: take <b>every</b> subarray (every start × every end) and add up its sum from scratch.", {}, [arr(null)]);
+    push(at(kind === "window" ? "best_length = 0" : "result = 0"), "The answer counter starts at 0.", vars(), [arr(null)]);
+    for (let s = 0; s < nums.length; s++){
+      push(at("for start"), "Subarray start: position " + s + ".", vars({start: String(s)}), [arr(s, s)]);
+      for (let e = s; e < nums.length; e++){
+        checks++; adds += e - s + 1;
+        const sum = nums.slice(s, e + 1).reduce((a, b) => a + b, 0);
+        const good = kind === "window" ? sum <= goal : sum === goal;
+        push(at("if sum(nums"), "Subarray " + py(nums.slice(s, e + 1)) + ": sum " + sum + (kind === "window" ? (good ? " ≤ " : " > ") : (good ? " == " : " ≠ ")) + goal + (good ? ". It fits." : "."), vars({start: String(s), end: String(e)}), [arr(s, e, good)]);
+        if (good){
+          if (kind === "window"){ const len = e - s + 1; const imp = len > best; best = Math.max(best, len); push(at("best_length = max"), imp ? "Length " + len + ": a new record." : "Length " + len + " doesn't beat the record of " + best + ".", vars({start: String(s), end: String(e)}), [arr(s, e, true)]); }
+          else { result++; push(at("result += 1"), "Found a subarray with sum " + goal + ". result = " + result + ".", vars({start: String(s), end: String(e)}), [arr(s, e, true)]); }
+        }
+      }
+    }
+    const ans = kind === "window" ? best : result;
+    push(at("return"), "Done: " + ans + ". But we checked " + checks + " subarrays and did " + adds + " additions. The optimal solution goes through the array once.", vars(), [arr(null), RES("return " + ans)]);
+    return steps;
+  };
+}
+const BRUTE = {
+  "subsets": {none: "This already is brute force. When n ≤ 20, trying every subset is the right solution, and nothing is simpler."},
+  "permutations": {none: "This already is brute force over every ordering. When n ≤ 10, it's the right solution."},
+  "dfs": {none: "The islands problem has no simpler brute force: walking over the cells is the basic solution. There is an alternative (Union-Find), but it's harder, not simpler."},
+  "hashmap": {
+    why: "Check every pair in turn. The code is simple, but there are about n²/2 pairs: at n = 10⁴ that's 50 million checks, right at the time limit.",
+    complexity: "O(n²) vs O(n) with a dict",
+    code: `def two_sum(nums, target):
+    for first in range(len(nums)):                    # every number…
+        for second in range(first + 1, len(nums)):    # …with every number to its right
+            if nums[first] + nums[second] == target:
+                return (first, second)
+    return None`,
+    trace: tracePairs("nums")
+  },
+  "two-pointers": {
+    why: "Ignore that the array is sorted and check every pair in turn.",
+    complexity: "O(n²) vs O(n) with two pointers",
+    code: `def pair_with_sum(sorted_nums, target):
+    for first in range(len(sorted_nums)):                    # every number…
+        for second in range(first + 1, len(sorted_nums)):    # …with every number to its right
+            if sorted_nums[first] + sorted_nums[second] == target:
+                return (first, second)
+    return None`,
+    trace: tracePairs("sorted_nums")
+  },
+  "sliding-window": {
+    why: "Try every start and every end, and add up each subarray's sum from scratch.",
+    complexity: "O(n³) (or O(n²) with a running sum) vs O(n) with a window",
+    code: `def longest_subarray_sum_at_most(nums, limit):
+    best_length = 0
+    for start in range(len(nums)):                 # every start…
+        for end in range(start, len(nums)):        # …every end
+            if sum(nums[start:end + 1]) <= limit:  # the sum is added up again
+                best_length = max(best_length, end - start + 1)
+    return best_length`,
+    trace: traceAllSubarrays("window")
+  },
+  "prefix-sums": {
+    why: "Try every subarray and add up its sum from scratch each time.",
+    complexity: "O(n³) (or O(n²) with a running sum) vs O(n) with prefix sums",
+    code: `def count_subarrays_with_sum(nums, target):
+    result = 0
+    for start in range(len(nums)):                  # every start…
+        for end in range(start, len(nums)):         # …every end
+            if sum(nums[start:end + 1]) == target:  # the sum is added up again
+                result += 1
+    return result`,
+    trace: traceAllSubarrays("count")
+  },
+  "stack": {
+    why: "While the string has adjacent pairs “()”, “[]” or “{}”, cut them out. If the string ends up empty, it's valid. Each pass over the string is O(n), and there can be up to n/2 passes.",
+    complexity: "O(n²) vs O(n) with a stack",
+    code: `def is_valid_brackets(text):
+    while True:
+        shorter = text.replace('()', '').replace('[]', '').replace('{}', '')
+        if shorter == text:          # nothing left to cut out
+            return text == ''        # empty → every bracket closed
+        text = shorter`,
+    trace({text}, {at, push, steps}){
+      let cur = text, rounds = 0;
+      const K = "passes";
+      const show = (s, cls) => A("text", s.length ? s.split("") : [ui("empty")], {cls: cls || {}});
+      push(at("def is_valid"), "Cut out adjacent bracket pairs for as long as we can.", {text: q(text)}, [show(cur)]);
+      while (true){
+        rounds++;
+        push(at("while True"), "Pass #" + rounds + ".", {text: q(cur), [K]: String(rounds)}, [show(cur)]);
+        const marks = {}; const re = /\(\)|\[\]|\{\}/g; let m; while ((m = re.exec(cur))){ marks[m.index] = "bad"; marks[m.index + 1] = "bad"; }
+        const next = cur.replace(/\(\)/g, "").replace(/\[\]/g, "").replace(/\{\}/g, "");
+        push(at("shorter = text.replace"), Object.keys(marks).length ? "Cut out the adjacent pairs (red). What's left: " + q(next) + "." : "No adjacent pairs, nothing to cut out.", {text: q(cur), shorter: q(next), [K]: String(rounds)}, [show(cur, marks)]);
+        if (next === cur){
+          const ok = cur === "";
+          push(at("if shorter == text"), "The string didn't change, so there's nothing more to cut out.", {text: q(cur)}, [show(cur)]);
+          push(at("return text == ''"), ok ? "The string is empty: every bracket found its pair." : "Some brackets have no pair: " + q(cur) + ".", {text: q(cur)}, [show(cur), RES("return " + (ok ? "True" : "False"), !ok)]);
+          return steps;
+        }
+        push(at("if shorter == text"), "The string got shorter, so try again.", {text: q(cur), shorter: q(next)}, [show(next)]);
+        cur = next;
+        push(at("text = shorter"), "text = " + q(cur) + ".", {text: q(cur)}, [show(cur)]);
+      }
+    }
+  },
+  "heap": {
+    why: "Sort the whole array and take the first k. It works and passes for n ≤ 10⁵, but it sorts numbers we don't need.",
+    complexity: "O(n log n) vs O(n log k) with a heap",
+    code: `def top_k_largest(nums, k):
+    ordered = sorted(nums, reverse=True)   # sort EVERYTHING, largest first
+    return ordered[:k]                     # take the first k`,
+    trace({nums, k}, {at, push, steps}){
+      const ord = nums.slice().sort((a, b) => b - a);
+      push(at("def top_k"), "The simple way: sort everything.", {k: String(k)}, [A("nums", nums)]);
+      push(at("ordered = sorted"), "Sorted all " + nums.length + " numbers, largest first.", {ordered: py(ord)}, [A("ordered", ord, {cls: Object.fromEntries(ord.map((_, i) => [i, i < k ? "ok" : "dim"]))})]);
+      push(at("return ordered[:k]"), "Take the first " + k + ". The other " + (nums.length - k) + " numbers were sorted for nothing.", {ordered: py(ord)}, [A("ordered", ord, {cls: Object.fromEntries(ord.map((_, i) => [i, i < k ? "ok" : "dim"]))}), RES("return " + py(ord.slice(0, k)))]);
+      return steps;
+    }
+  },
+  "quickselect": {
+    why: "Sort the whole array and take the element at position k − 1. Simple and reliable, but it does extra work.",
+    complexity: "O(n log n) vs O(n) on average with Quickselect",
+    code: `def kth_largest(nums, k):
+    ordered = sorted(nums, reverse=True)   # sort EVERYTHING, largest first
+    return ordered[k - 1]                  # the k-th largest`,
+    trace({nums, k}, {at, push, steps}){
+      const ord = nums.slice().sort((a, b) => b - a);
+      push(at("def kth_largest"), "The simple way: sort everything.", {k: String(k)}, [A("nums", nums)]);
+      push(at("ordered = sorted"), "Sorted, largest first.", {ordered: py(ord)}, [A("ordered", ord)]);
+      push(at("return ordered[k - 1]"), "The " + ordinal(k) + " largest is at position " + (k - 1) + " (counting from zero): " + ord[k - 1] + ".", {ordered: py(ord)}, [A("ordered", ord, {cls: {[k - 1]: "ok"}, ptr: {[k - 1]: ["k − 1"]}}), RES("return " + ord[k - 1])]);
+      return steps;
+    }
+  },
+  "binary-search": {
+    why: "Look at every number in turn, left to right, ignoring that the array is sorted.",
+    complexity: "O(n) vs O(log n) with binary search",
+    code: `def find_index(sorted_nums, target):
+    for index in range(len(sorted_nums)):   # every number in turn
+        if sorted_nums[index] == target:
+            return index
+    return -1`,
+    trace({nums, target}, {at, span, push, steps}){
+      const K = "checks";
+      const arr = (i, found) => A("sorted_nums", nums, {cls: Object.fromEntries(nums.map((_, j) => [j, j === i ? (found ? "ok" : "cur") : j < (i == null ? -1 : i) ? "dim" : ""])), ptr: i != null ? {[i]: ["index"]} : {}});
+      push(at("def find_index"), "Look for " + target + " by checking the numbers one by one.", {target: String(target)}, [arr(null)]);
+      for (let i = 0; i < nums.length; i++){
+        if (nums[i] === target){
+          push(span(at("for index"), at("if sorted_nums")), "sorted_nums[" + i + "] = " + nums[i] + ". Found it!", {index: String(i), [K]: String(i + 1)}, [arr(i, true)]);
+          push(at("return index"), "Position " + i + ", after " + plural(i + 1, "check", "checks") + ". Binary search would need about " + Math.ceil(Math.log2(nums.length + 1)) + ".", {[K]: String(i + 1)}, [arr(i, true), RES("return " + i)]);
+          return steps;
+        }
+        push(span(at("for index"), at("if sorted_nums")), "sorted_nums[" + i + "] = " + nums[i] + " ≠ " + target + ".", {index: String(i), [K]: String(i + 1)}, [arr(i)]);
+      }
+      push(at("return -1"), "Checked all " + nums.length + " numbers, and it isn't there.", {[K]: String(nums.length)}, [arr(null), RES("return -1", true)]);
+      return steps;
+    }
+  },
+  "search-answer": {
+    why: "Try capacities one by one: max(weights), then +1, +2… until it's enough. Each check is O(n), and there can be up to sum(weights) candidates.",
+    complexity: "O(n · sum(weights)) vs O(n · log(sum)) with binary search",
+    code: `def min_ship_capacity(weights, days):
+    def can_ship(capacity):
+        days_used, current_load = 1, 0
+        for weight in weights:
+            if current_load + weight > capacity:
+                days_used += 1
+                current_load = 0
+            current_load += weight
+        return days_used <= days
+
+    capacity = max(weights)
+    while not can_ship(capacity):    # try 4, 5, 6, … in turn
+        capacity += 1
+    return capacity`,
+    trace({weights, days}, {at, push, steps}){
+      const K = "checks", KD = "days needed";
+      const ship = (cap) => { const dayOf = []; let used = 1, load = 0; weights.forEach((w, i) => { if (load + w > cap){ used++; load = 0; } load += w; dayOf[i] = used - 1; }); return {used, dayOf}; };
+      const wb = (dayOf) => A("weights (color = day)", weights, {cls: Object.fromEntries(weights.map((_, i) => [i, dayOf ? "d" + (dayOf[i] % 5) : ""])), ptr: Object.fromEntries(weights.map((_, i) => [i, dayOf ? ["day " + (dayOf[i] + 1)] : []]))});
+      let cap = Math.max(...weights), tries = 0;
+      push(at("def min_ship_capacity"), "Brute force: try capacities one at a time, starting from the smallest possible one.", {days: String(days)}, [wb(null)]);
+      push(at("capacity = max"), "Start at " + cap + " (it can't be less, or the heaviest package won't fit).", {capacity: String(cap)}, [wb(null)]);
+      while (true){
+        tries++;
+        const r = ship(cap), ok = r.used <= days;
+        push(at("while not can_ship"), "can_ship(" + cap + "): " + ("needs " + plural(r.used, "day", "days") + ". " + (ok ? "That fits in " + days + "!" : "More than " + days + ", not enough.")), {capacity: String(cap), [KD]: String(r.used), [K]: String(tries)}, [wb(r.dayOf)]);
+        if (ok) break;
+        cap++;
+        push(at("capacity += 1"), "Try one more: " + cap + ".", {capacity: String(cap), [K]: String(tries)}, [wb(null)]);
+      }
+      push(at("return capacity"), "Answer " + cap + ", after " + plural(tries, "check", "checks") + ". That's few here, but with weights up to 500 and n up to 5·10⁴ there can be millions.", {capacity: String(cap), [K]: String(tries)}, [wb(ship(cap).dayOf), RES("return " + cap)]);
+      return steps;
+    }
+  },
+  "bfs": {
+    why: "Try ALL paths from the start (recursively, with backtracking) and keep the shortest. The number of paths grows exponentially.",
+    complexity: "exponential vs O(rows × cols) with BFS",
+    code: `def shortest_path(grid):
+    rows, cols = len(grid), len(grid[0])
+    best = float('inf')
+
+    def walk(row, col, steps, visited):
+        nonlocal best
+        if (row, col) == (rows - 1, cols - 1):
+            best = min(best, steps)        # reached the goal: compare with the record
+            return
+        for row_shift, col_shift in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+            next_row, next_col = row + row_shift, col + col_shift
+            if 0 <= next_row < rows and 0 <= next_col < cols \\
+                    and grid[next_row][next_col] == 0 \\
+                    and (next_row, next_col) not in visited:
+                visited.add((next_row, next_col))
+                walk(next_row, next_col, steps + 1, visited)
+                visited.remove((next_row, next_col))   # backtrack
+
+    walk(0, 0, 0, {(0, 0)})
+    return best if best != float('inf') else -1`,
+    trace({grid}, {at, push, steps}){
+      const R = grid.length, C = grid[0].length; let best = Infinity, calls = 0, events = 0, hidden = 0, bestPath = null;
+      const SHOW = 24;
+      const g = (path, cls) => { const ps = new Set(path); return G("grid (the path we're trying now)", grid2(R, C, (r, c) => grid[r][c] === 1 ? "" : (r === R - 1 && c === C - 1 ? "★" : "")), grid2(R, C, (r, c) => grid[r][c] === 1 ? "wall" : ps.has(r + "," + c) ? cls : "")); };
+      const vars = (o) => Object.assign({best: py(best), ["walk calls"]: String(calls)}, o);
+      push(at("def shortest_path"), "Brute force: try every path that doesn't repeat a cell, and keep the shortest.", {}, [g([], "")]);
+      push(at("best = float"), "The record is infinity for now.", vars(), [g([], "")]);
+      const path = ["0,0"], visited = new Set(["0,0"]);
+      const walk = (r, c, s) => {
+        calls++;
+        if (r === R - 1 && c === C - 1){
+          const imp = s < best; best = Math.min(best, s); events++;
+          if (imp) bestPath = path.slice();
+          if (events <= SHOW) push(at("best = min"), "Reached the goal in " + plural(s, "step", "steps") + ". " + (imp ? "A new record!" : "The record of " + best + " still stands."), vars({steps: String(s)}), [g(path, imp ? "path" : "seen")]);
+          else hidden++;
+          return;
+        }
+        let moved = false;
+        for (const [dr, dc] of DIRS){
+          const nr = r + dr, nc = c + dc, k = nr + "," + nc;
+          if (nr >= 0 && nr < R && nc >= 0 && nc < C && grid[nr][nc] === 0 && !visited.has(k)){
+            moved = true; visited.add(k); path.push(k); walk(nr, nc, s + 1); path.pop(); visited.delete(k);
+          }
+        }
+        if (!moved){ events++; if (events <= SHOW) push(at("for row_shift"), "Dead end at (" + r + ", " + c + "): nowhere to go. Backtrack and try other turns.", vars({steps: String(s)}), [g(path, "bad")]); else hidden++; }
+      };
+      push(at("walk(0, 0, 0"), "Start the walk from (0, 0).", vars(), [g(["0,0"], "cur")]);
+      walk(0, 0, 0);
+      if (hidden) push(at("walk(0, 0, 0"), "…and " + hidden + " more paths and dead ends. Showing them all would take too long, and that's exactly the problem with brute force.", vars(), [g(bestPath || [], "path")]);
+      const ans = best === Infinity ? -1 : best;
+      push(at("return best if"), "Answer " + ans + ". walk was called " + calls + " times, while BFS would visit each cell once.", vars(), [g(bestPath || [], "path"), RES("return " + ans, ans === -1)]);
+      return steps;
+    }
+  },
+  "dp-stairs": {
+    why: "The same formula, but without a table: the function calls itself and remembers nothing. The same thing gets computed again and again.",
+    complexity: "O(2ⁿ) (about 1.6ⁿ, to be exact) vs O(n) with a table. At n = 45 that's over a billion calls.",
+    code: `def count_ways(steps):
+    if steps <= 1:
+        return 1
+    # nothing is remembered → the same steps get counted many times
+    return count_ways(steps - 1) + count_ways(steps - 2)`,
+    trace({n}, {at, span, push, steps}){
+      const counts = Array(n + 1).fill(0), stack = []; let calls = 0;
+      const K = "total calls";
+      const viz = (cur) => [A("how many times count_ways(i) was called", counts.map(String), {cls: Object.assign(Object.fromEntries(counts.map((c, i) => [i, c > 1 ? "bad" : ""])), cur != null ? {[cur]: "cur"} : {}), ptr: cur != null ? {[cur]: ["now"]} : {}}), S("call stack (current on the right)", stack.map(s => "count_ways(" + s + ")"), {last: "cur", empty: ui("empty")})];
+      const f = (s) => {
+        calls++; counts[s]++; stack.push(s);
+        push(at("def count_ways"), "Call count_ways(" + s + ")" + (counts[s] > 1 ? ". That's the <b>" + ordinal(counts[s]) + " time</b>! We compute the same thing again." : "."), {steps: String(s), [K]: String(calls)}, viz(s));
+        let r;
+        if (s <= 1){ r = 1; push(span(at("if steps <= 1"), at("return 1")), s + " ≤ 1: the answer is 1.", {steps: String(s), [K]: String(calls)}, viz(s)); }
+        else {
+          push(at("return count_ways(steps - 1)"), "To answer, we need count_ways(" + (s - 1) + ") and count_ways(" + (s - 2) + ").", {steps: String(s), [K]: String(calls)}, viz(s));
+          const a = f(s - 1), b = f(s - 2); r = a + b;
+          push(at("return count_ways(steps - 1)"), "count_ways(" + s + ") = " + a + " + " + b + " = <b>" + r + "</b>.", {steps: String(s), [K]: String(calls)}, viz(s));
+        }
+        stack.pop(); return r;
+      };
+      const ans = f(n);
+      push(at("return count_ways(steps - 1)"), "Answer " + ans + ", but it took <b>" + calls + "</b> calls. The red cells were computed several times. A DP table would compute each step once.", {[K]: String(calls)}, viz(null).concat([RES("return " + ans)]));
+      return steps;
+    }
+  },
+  "dp-grid": {
+    why: "The same “came from above or from the left” idea, but recursive and without a table. Each cell is recomputed once for every path that passes through it.",
+    complexity: "exponential vs O(rows × cols) with a table",
+    code: `def max_coins(grid):
+    def best(row, col):                      # the best total up to cell (row, col)
+        if row == 0 and col == 0:
+            return grid[0][0]
+        options = []
+        if row > 0:
+            options.append(best(row - 1, col))   # came from above
+        if col > 0:
+            options.append(best(row, col - 1))   # came from the left
+        return grid[row][col] + max(options)
+
+    return best(len(grid) - 1, len(grid[0]) - 1)`,
+    trace({grid}, {at, push, steps}){
+      const R = grid.length, C = grid[0].length, counts = grid2(R, C, () => 0); let calls = 0;
+      const K = "total calls";
+      const viz = (cur) => [G("grid (coins)", grid.map(r => r.map(String)), grid2(R, C, (r, c) => cur && r === cur[0] && c === cur[1] ? "cur" : "")), G("how many times best(row, col) was computed", counts.map(r => r.map(String)), grid2(R, C, (r, c) => cur && r === cur[0] && c === cur[1] ? "cur" : counts[r][c] > 1 ? "bad" : counts[r][c] === 1 ? "seen" : "empty"))];
+      push(at("def max_coins"), "Compute the best total up to the bottom-right corner recursively, without a table.", {}, viz(null));
+      const best = (r, c) => {
+        calls++; counts[r][c]++;
+        push(at("def best"), "best(" + r + ", " + c + ")" + (counts[r][c] > 1 ? ": already the <b>" + ordinal(counts[r][c]) + " time</b>." : "."), {row: String(r), col: String(c), [K]: String(calls)}, viz([r, c]));
+        if (r === 0 && c === 0){ push(at("return grid[0][0]"), "This is the start: " + grid[0][0] + ".", {[K]: String(calls)}, viz([r, c])); return grid[0][0]; }
+        const opts = [];
+        if (r > 0) opts.push(best(r - 1, c));
+        if (c > 0) opts.push(best(r, c - 1));
+        const v = grid[r][c] + Math.max(...opts);
+        push(at("return grid[row][col] + max"), "best(" + r + ", " + c + ") = " + grid[r][c] + " + max(" + opts.join(", ") + ") = " + v + ".", {row: String(r), col: String(c), [K]: String(calls)}, viz([r, c]));
+        return v;
+      };
+      const ans = best(R - 1, C - 1);
+      push(at("return best(len"), "Answer " + ans + ". Calls: <b>" + calls + "</b> instead of " + (R * C) + ". The red cells were computed several times.", {[K]: String(calls)}, viz(null).concat([RES("return " + ans)]));
+      return steps;
+    }
+  },
+  "greedy": {
+    why: "Go through sets of meetings from the largest to the smallest, and check each set for overlaps. The first set that fits gives the answer.",
+    complexity: "O(2ⁿ · n) vs O(n log n) with greedy",
+    code: `from itertools import combinations
+
+def max_meetings(meetings):
+    for size in range(len(meetings), 0, -1):        # from big sets to small ones
+        for chosen in combinations(meetings, size):  # every set of this size
+            ordered = sorted(chosen)
+            if all(ordered[position][1] <= ordered[position + 1][0]
+                   for position in range(size - 1)):
+                return size                          # a set with no overlaps
+    return 0`,
+    trace({meetings}, {at, span, push, steps}){
+      const n = meetings.length, max = Math.max(...meetings.map(m => m[1]));
+      const K = "sets checked";
+      const combos = (k) => { const out = []; const rec = (start, cur) => { if (cur.length === k){ out.push(cur.slice()); return; } for (let i = start; i < n; i++){ cur.push(i); rec(i + 1, cur); cur.pop(); } }; rec(0, []); return out; };
+      const C = (a, b) => { let r = 1; for (let i = 1; i <= b; i++) r = r * (a - b + i) / i; return Math.round(r); };
+      const valid = (idx) => { const o = idx.map(i => meetings[i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); for (let p = 0; p < o.length - 1; p++) if (o[p][1] > o[p + 1][0]) return false; return true; };
+      const tl = (idx, ok) => TL("meetings (yellow = the current set)", meetings.map((m, i) => ({s: m[0], e: m[1], cls: idx && idx.includes(i) ? (ok ? "ok" : "cur") : "dim"})), max, null);
+      const setText = idx => idx.map(i => py(T(...meetings[i]))).join(" ");
+      let checked = 0;
+      push(at("def max_meetings"), "Brute force: look for the largest set of meetings with no overlaps.", {}, [tl(null)]);
+      for (let k = n; k >= 1; k--){
+        const all = combos(k); let shown = 0;
+        push(at("for size in range"), "Try sets of " + k + " meetings. There are " + C(n, k) + " such sets.", {size: String(k), [K]: String(checked)}, [tl(null)]);
+        for (const idx of all){
+          checked++;
+          const ok = valid(idx);
+          if (ok){
+            push(span(at("ordered = sorted"), at("for position in range")), "Set " + setText(idx) + ": no overlaps!", {size: String(k), [K]: String(checked)}, [tl(idx, true)]);
+            push(at("return size"), "Answer " + k + ". We had to check " + checked + " sets. Greedy would go through the list once.", {[K]: String(checked)}, [tl(idx, true), RES("return " + k)]);
+            return steps;
+          }
+          if (shown < 3){ shown++; push(span(at("for chosen in"), at("for position in range")), "Set " + setText(idx) + ": there's an overlap, it doesn't fit.", {size: String(k), [K]: String(checked)}, [tl(idx, false)]); }
+        }
+        if (all.length > shown) push(at("for chosen in"), "…and " + (all.length - shown) + " more sets of " + k + ", and none of them fits.", {size: String(k), [K]: String(checked)}, [tl(null)]);
+      }
+      push(at("return 0"), "No set at all.", {}, [tl(null), RES("return 0", true)]);
+      return steps;
+    }
+  }
+};
+
+const BIGO = {
+  "subsets": ["O(2ⁿ · n)", "O(2ⁿ · n)"],
+  "permutations": ["O(n! · n)", "O(n! · n)"],
+  "hashmap": ["O(n)", "O(n²)"],
+  "two-pointers": ["O(n)", "O(n²)"],
+  "sliding-window": ["O(n)", "O(n³)"],
+  "prefix-sums": ["O(n)", "O(n³)"],
+  "stack": ["O(n)", "O(n²)"],
+  "heap": ["O(n log k)", "O(n log n)"],
+  "quickselect": ["O(n) on average", "O(n log n)"],
+  "binary-search": ["O(log n)", "O(n)"],
+  "search-answer": ["O(n log S)", "O(n · S)", "S = sum(weights)"],
+  "bfs": ["O(m · n)", "O(4^(m·n))", "m × n is the grid size"],
+  "dfs": ["O(m · n)", "—", "m × n is the grid size"],
+  "dp-stairs": ["O(n)", "O(2ⁿ)"],
+  "dp-grid": ["O(m · n)", "O(2^(m+n))", "m × n is the grid size"],
+  "greedy": ["O(n log n)", "O(2ⁿ · n)"]
+};
+
 /* ---------- static pages ---------- */
 const GROUP_ORDER = ["basics", "brute", "arrays", "ds", "bsearch", "graphs", "dp", "greedy"];
 const STATIC = [
@@ -1529,6 +2204,13 @@ const LEGEND_SWATCH = {
 
 /* ---------- stepper page ---------- */
 let timer = null;
+const MODES = ["code", "words", "brute"];
+let MODE = (() => { try { const m = localStorage.getItem("mode"); if (MODES.includes(m)) return m; } catch (e) {} return "code"; })();
+const saveMode = () => { try { localStorage.setItem("mode", MODE); } catch (e) {} };
+const bigoCard = id => {
+  const b = BIGO[id]; if (!b) return "";
+  return `<div class="bigo"><span>${esc(ui("optimal"))}</span><b>${esc(b[0])}</b><span>${esc(ui("bruteLbl"))}</span><b class="slow">${esc(b[1])}</b></div>${b[2] ? `<div class="hint-line">${esc(b[2])}</div>` : ""}`;
+};
 function stopPlay(){ if (timer){ clearInterval(timer); timer = null; } const b = document.getElementById("play"); if (b) b.textContent = ui("play"); }
 function renderProblem(pr){
   if (!pr) return "";
@@ -1550,10 +2232,17 @@ function renderPattern(page, p){
       <div class="card"><h3>${esc(ui("when"))}</h3><ul>${p.when.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
       <div class="card"><h3>${esc(ui("hints"))}</h3><div class="chips">${p.hints.map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div></div>
       <div class="card"><h3>${esc(ui("how"))}</h3><ol>${p.how.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>
-      <div class="card"><h3>${esc(ui("complexity"))}</h3><div>${esc(p.complexity)}</div></div>
+      <div class="card"><h3>${esc(ui("complexity"))}</h3>${bigoCard(p.id)}<div>${esc(p.complexity)}</div></div>
       <div class="card warn"><h3>${esc(ui("pitfall"))}</h3><div>${esc(p.pitfall)}</div></div>
     </aside>
     <div class="stage">
+      <div class="modes" role="group" aria-label="${esc(ui("modeAria"))}">
+        <span class="lbl">${esc(ui("modeLbl"))}</span>
+        <button type="button" class="mbtn" data-mode="code">Python</button>
+        <button type="button" class="mbtn" data-mode="words">${esc(ui("modeWords"))}</button>
+        <button type="button" class="mbtn" data-mode="brute">${esc(ui("modeBrute"))}</button>
+      </div>
+      <div class="brutecard" id="brutecard" hidden></div>
       <div class="examples"><span class="lbl">${esc(ui("exampleLbl"))}</span>${p.examples.map((e, i) => `<button class="exbtn${i === 0 ? " on" : ""}" data-ex="${i}">${esc(e.label)}</button>`).join("")}</div>
       <div class="note" id="note" aria-live="polite"></div>
       <div class="controls">
@@ -1568,16 +2257,39 @@ function renderPattern(page, p){
       <div class="panes">
         <div class="code" id="code"></div>
         <div class="viz"><div id="blocks" class="viz"></div><div class="vars"><div class="vlabel">${esc(ui("vars"))}</div><table id="vars"></table></div>
-          <div class="legend">${(p.legend || []).map(([c, text]) => `<span><i style="${LEGEND_SWATCH[c] || ""}"></i>${esc(text)}</span>`).join("")}</div>
+          <div class="legend" id="legend">${(p.legend || []).map(([c, text]) => `<span><i style="${LEGEND_SWATCH[c] || ""}"></i>${esc(text)}</span>`).join("")}</div>
         </div>
       </div>
     </div>
   </section>`;
   const codeEl = page.querySelector("#code");
-  codeEl.innerHTML = p.code.split("\n").map((l, i) => `<div class="ln" data-i="${i}"><span class="no">${i + 1}</span><span class="tx">${hlLine(l) || " "}</span></div>`).join("");
-  const lnEls = [...codeEl.children];
-  let steps = [], cur = 0;
-  const load = (exIdx) => { stopPlay(); steps = p.trace(p.examples[exIdx].args, mk(p.lines)); cur = 0; page.querySelector("#scrub").max = steps.length - 1; show(); };
+  let lnEls = [];
+  const bruteOk = () => p.brute && !p.brute.none;
+  const renderCode = () => {
+    let lines = p.code.split("\n"), words = false;
+    if (MODE === "brute" && bruteOk()) lines = p.brute.code.split("\n");
+    else if (MODE === "words" && p.words){ lines = p.words.map(w => w); words = true; }
+    codeEl.classList.toggle("wordsmode", words);
+    codeEl.innerHTML = lines.map((l, i) => {
+      if (words){ const indent = (p.lines[i] || "").match(/^ */)[0].length; return `<div class="ln" data-i="${i}"><span class="no">${l ? i + 1 : ""}</span><span class="tx" style="padding-left:${indent * 0.45}em">${l ? esc(l) : "&nbsp;"}</span></div>`; }
+      return `<div class="ln" data-i="${i}"><span class="no">${i + 1}</span><span class="tx">${hlLine(l) || " "}</span></div>`;
+    }).join("");
+    lnEls = [...codeEl.children];
+  };
+  const modeUI = () => {
+    page.querySelectorAll(".mbtn").forEach(b => { const on = b.dataset.mode === MODE; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+    const card = page.querySelector("#brutecard"), big = BIGO[p.id] || [];
+    if (MODE === "brute" && p.brute){
+      card.hidden = false;
+      card.innerHTML = p.brute.none
+        ? `<b>${esc(ui("noBrute"))}</b> ${esc(p.brute.none)} ${esc(ui("noBruteTail"))}`
+        : `<div class="bigo inline"><span>${esc(ui("bruteLbl"))}</span><b class="slow">${esc(big[1] || "")}</b><span>${esc(ui("optimal"))}</span><b>${esc(big[0] || "")}</b></div><b>${esc(ui("bruteSlow"))}</b> ${esc(p.brute.why)}<div class="bcx">${esc(p.brute.complexity)}</div>`;
+    } else card.hidden = true;
+    page.querySelector("#legend").hidden = MODE === "brute" && bruteOk();
+  };
+  const runTrace = args => MODE === "brute" && bruteOk() ? p.brute.trace(JSON.parse(JSON.stringify(args)), mk(p.brute.lines)) : p.trace(args, mk(p.lines));
+  let steps = [], cur = 0, exIdx = 0;
+  const load = (i) => { stopPlay(); exIdx = i; modeUI(); renderCode(); steps = runTrace(p.examples[i].args); cur = 0; page.querySelector("#scrub").max = steps.length - 1; show(); };
   const show = () => {
     const st = steps[cur], prev = steps[cur - 1];
     page.querySelector("#note").innerHTML = st.note;
@@ -1602,6 +2314,7 @@ function renderPattern(page, p){
   const togglePlay = () => { if (timer){ stopPlay(); return; } if (cur === steps.length - 1) go(0); const b = page.querySelector("#play"); b.textContent = ui("pause"); timer = setInterval(() => go(cur + 1), +page.querySelector("#speed").value); };
   page.querySelector("#play").onclick = togglePlay;
   page.querySelector("#speed").onchange = () => { if (timer){ stopPlay(); togglePlay(); } };
+  page.querySelectorAll(".mbtn").forEach(b => b.onclick = () => { MODE = b.dataset.mode; saveMode(); load(exIdx); });
   page.querySelectorAll(".exbtn").forEach(b => b.onclick = () => { page.querySelectorAll(".exbtn").forEach(x => x.classList.remove("on")); b.classList.add("on"); load(+b.dataset.ex); });
   page._keys = (e) => {
     if (e.target.closest("input,select,textarea")) return;
@@ -1613,7 +2326,7 @@ function renderPattern(page, p){
 }
 
 // ---------- nav & routing ----------
-PATTERNS.forEach(p => { p.lines = p.code.split("\n"); });
+PATTERNS.forEach(p => { p.lines = p.code.split("\n"); p.words = WORDS[p.id] || null; p.brute = BRUTE[p.id] || null; if (p.brute && p.brute.code) p.brute.lines = p.brute.code.split("\n"); });
 const ALL = STATIC.concat(PATTERNS);
 function buildNav(){
   const side = document.getElementById("side"), mnav = document.getElementById("mnav");
